@@ -1,10 +1,15 @@
-import { icon } from './icons'
+import type { CSSProperties } from 'react'
+import { Icon } from './icons'
 import { sources } from '../content/sources'
 import type { Point, Slide, Visual } from '../content/types'
-import './code-block'
-import './diagrams'
-import './lab'
-import './selection'
+import { CodeBlock } from './code-block'
+import { Diagram, PaperChart } from './diagrams'
+import { A2uiLab, RetryLab } from './lab'
+import { ScenarioSelector } from './selection'
+import { Button } from './ui/button'
+import { Card } from './ui/card'
+import { Alert, AlertDescription } from './ui/alert'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table'
 
 export function SourceLink({ id }: { id: string }) {
   const source = sources[id]
@@ -12,58 +17,62 @@ export function SourceLink({ id }: { id: string }) {
   return (
     <a href={source.url} target="_blank" rel="noopener noreferrer">
       {source.label}
-      {icon('arrow-up-right', 13)}
+      <Icon name="arrow-up-right" size={13} />
     </a>
   )
 }
 
 function Cover({ onStart }: { onStart: () => void }) {
   return (
-    <div class="cover-grid">
-      <div class="cover-copy">
-        <h1 id="slide-heading" tabindex="-1">
-          <span class="cover-line">MCP Apps</span>
-          <span class="cover-line">
-            <span class="cover-cross">×</span> A2UI
+    <div className="cover-grid">
+      <div className="cover-copy">
+        <h1 id="slide-heading" tabIndex={-1}>
+          <span className="cover-line">MCP Apps</span>
+          <span className="cover-line">
+            <span className="cover-cross">×</span> A2UI
           </span>
         </h1>
-        <p class="cover-tagline">从工具到界面</p>
-        <button class="cover-start" onClick={onStart}>
-          开始演示 {icon('arrow-right', 17)}
-        </button>
+        <p className="cover-tagline">从工具到界面</p>
+        <Button size="lg" className="cover-start" onClick={onStart}>
+          开始演示 <Icon name="arrow-right" size={17} />
+        </Button>
       </div>
-      <div class="cover-visual">
-        <div class="visual-grid"></div>
-        <div class="visual-orbit orbit-one"></div>
-        <div class="visual-orbit orbit-two"></div>
-        <div class="visual-vertical"></div>
-        <div class="protocol-card protocol-mcp">
-          <span class="protocol-icon">{icon('box', 24)}</span>
+      <div className="cover-visual">
+        <div className="visual-grid"></div>
+        <div className="visual-vertical"></div>
+        <Card className="protocol-card protocol-mcp">
+          <span className="protocol-icon">
+            <Icon name="box" size={24} />
+          </span>
           <div>
             <strong>MCP Apps</strong>
             <small>Tool → HTML View</small>
           </div>
-          <span class="protocol-arrow">{icon('arrow-up-right', 17)}</span>
-        </div>
-        <div class="visual-connector">
+        </Card>
+        <div className="visual-connector">
           <span></span>
-          {icon('git-compare-arrows', 18)}
+          <Icon name="git-compare-arrows" size={18} />
           <span></span>
         </div>
-        <div class="protocol-card protocol-a2ui">
-          <span class="protocol-icon">{icon('layers', 24)}</span>
+        <Card className="protocol-card protocol-a2ui">
+          <span className="protocol-icon">
+            <Icon name="layers" size={24} />
+          </span>
           <div>
             <strong>A2UI</strong>
             <small>Agent → JSON → React</small>
           </div>
-          <span class="protocol-arrow">{icon('arrow-up-right', 17)}</span>
-        </div>
-        <div class="visual-marker marker-left"></div>
-        <div class="visual-marker marker-right"></div>
+        </Card>
       </div>
-      <div class="cover-baselines">
-        <span>{icon('box', 15)}MCP Apps Stable · 2026-01-26</span>
-        <span>{icon('layers', 15)}A2UI v1.0 · React 0.16.1</span>
+      <div className="cover-baselines">
+        <span>
+          <Icon name="box" size={15} />
+          MCP Apps Stable · 2026-01-26
+        </span>
+        <span>
+          <Icon name="layers" size={15} />
+          A2UI v1.0 · React 0.16.1
+        </span>
       </div>
     </div>
   )
@@ -71,20 +80,25 @@ function Cover({ onStart }: { onStart: () => void }) {
 
 function Points({ items, variant }: { items: Point[]; variant: 'cards' | 'flow' | 'detail' }) {
   return (
-    <ol class={`points points-${variant}`} style={{ '--point-count': String(items.length) }}>
+    <ol
+      className={`points points-${variant}`}
+      style={{ '--point-count': items.length } as CSSProperties}
+    >
       {items.map(([title, body, symbol], index) => (
-        <li>
-          <div class="point-mark">
-            {variant === 'flow' ? (
-              <span class="mono">{String(index + 1).padStart(2, '0')}</span>
-            ) : (
-              icon(symbol ?? 'chevron-right', variant === 'detail' ? 16 : 22)
-            )}
-          </div>
-          <div>
-            <h3>{title}</h3>
-            <p>{body}</p>
-          </div>
+        <li key={title}>
+          <Card className="point-card">
+            <div className="point-mark">
+              {variant === 'flow' ? (
+                <span className="mono">{String(index + 1).padStart(2, '0')}</span>
+              ) : (
+                <Icon name={symbol ?? 'chevron-right'} size={variant === 'detail' ? 16 : 22} />
+              )}
+            </div>
+            <div>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </div>
+          </Card>
         </li>
       ))}
     </ol>
@@ -98,63 +112,72 @@ function VisualBody({ visual, light }: { visual: Visual; light: boolean }) {
       return <Points items={visual.items} variant={visual.kind} />
     case 'code':
       return (
-        <div class="split-layout">
-          <deck-code
+        <div className="split-layout">
+          <CodeBlock
             code={visual.code}
             label={visual.label}
             language={
               /TypeScript|JSON Pointer|绝对路径|React|\.tsx/.test(visual.label) ? 'typescript' : 'json'
             }
-          ></deck-code>
+          />
           <Points items={visual.items} variant="detail" />
         </div>
       )
     case 'diagram':
       return (
-        <div class="split-layout split-diagram">
-          <deck-diagram graph={visual.graph} label={visual.label} light={light}></deck-diagram>
+        <div className="split-layout split-diagram">
+          <Diagram graph={visual.graph} label={visual.label} light={light} />
           <Points items={visual.items} variant="detail" />
         </div>
       )
     case 'table':
       return (
-        <div class="table-scroll" tabindex="0" aria-label="对照表">
-          <table>
-            <thead>
-              <tr>
-                {visual.headers.map((header) => (
-                  <th scope="col">{header}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {visual.rows.map((row) => (
-                <tr>
-                  {row.map((value, index) =>
-                    index === 0 ? <th scope="row">{value}</th> : <td>{value}</td>,
-                  )}
-                </tr>
+        <Table
+          className="comparison-table"
+          containerProps={{
+            className: 'table-scroll',
+            tabIndex: 0,
+            role: 'region',
+            'aria-label': '对照表',
+          }}
+        >
+          <TableHeader>
+            <TableRow>
+              {visual.headers.map((header) => (
+                <TableHead key={header} scope="col">
+                  {header}
+                </TableHead>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {visual.rows.map(([label, ...cells]) => (
+              <TableRow key={label}>
+                <TableHead scope="row">{label}</TableHead>
+                {cells.map((value, index) => (
+                  <TableCell key={visual.headers[index + 1]}>{value}</TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )
     case 'chart':
-      return <deck-paper-chart light={light}></deck-paper-chart>
+      return <PaperChart light={light} />
     case 'lab':
-      return <deck-a2ui-lab></deck-a2ui-lab>
+      return <A2uiLab />
     case 'retry':
-      return <deck-retry></deck-retry>
+      return <RetryLab />
     case 'selector':
-      return <deck-selector></deck-selector>
+      return <ScenarioSelector />
     case 'sources':
       return (
-        <div class="source-grid">
+        <div className="source-grid">
           {visual.groups.map((group) => (
-            <section>
+            <section key={group.label}>
               <h3>{group.label}</h3>
               {group.sources.map((id) => (
-                <SourceLink id={id} />
+                <SourceLink key={id} id={id} />
               ))}
             </section>
           ))}
@@ -176,32 +199,32 @@ export function SlideView({
 }) {
   if (slide.visual.kind === 'cover')
     return (
-      <article class="slide slide-cover" aria-labelledby="slide-heading">
+      <article className="slide slide-cover" aria-labelledby="slide-heading">
         <Cover onStart={onStart} />
       </article>
     )
 
   return (
-    <article class="slide content-slide" aria-labelledby="slide-heading">
-      <div class="slide-header">
-        <h1 id="slide-heading" tabindex="-1">
+    <article className="slide content-slide" aria-labelledby="slide-heading">
+      <div className="slide-header">
+        <h1 id="slide-heading" tabIndex={-1}>
           {slide.title}
         </h1>
         {slide.summary ? <p>{slide.summary}</p> : null}
       </div>
-      <div class="slide-body">
+      <div className="slide-body">
         <VisualBody visual={slide.visual} light={light} />
       </div>
       {slide.takeaway ? (
-        <div class="slide-takeaway">
-          {icon('arrow-right', 17)}
-          <p>{slide.takeaway}</p>
-        </div>
+        <Alert className="slide-takeaway" role="note">
+          <Icon name="arrow-right" size={17} />
+          <AlertDescription>{slide.takeaway}</AlertDescription>
+        </Alert>
       ) : null}
-      <div class="slide-sources" aria-label="本页出处">
-        {icon('book-open', 15)}
+      <div className="slide-sources" aria-label="本页出处">
+        <Icon name="book-open" size={15} />
         {slide.sources.slice(0, 3).map((id) => (
-          <SourceLink id={id} />
+          <SourceLink key={id} id={id} />
         ))}
       </div>
     </article>

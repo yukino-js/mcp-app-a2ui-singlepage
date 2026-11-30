@@ -1,6 +1,7 @@
-import { LitElement } from 'lit'
-import { customElement, state } from 'lit/decorators.js'
-import { icon } from './icons'
+import { Icon } from './icons'
+import { Card } from './ui/card'
+import { Separator } from './ui/separator'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 
 const scenarios = [
   {
@@ -36,47 +37,33 @@ const scenarios = [
   },
 ]
 
-@customElement('deck-selector')
-export class DeckSelector extends LitElement {
-  @state() private accessor selected = 0
-
-  createRenderRoot() {
-    return this
-  }
-
-  render() {
-    const scenario = scenarios[this.selected]
-    return (
-      <div class="selection-layout">
-        <div class="scenario-list" role="group" aria-label="选择业务场景">
-          {scenarios.map(({ label }, index) => (
-            <button
-              aria-pressed={String(this.selected === index)}
-              onClick={() => {
-                this.selected = index
-              }}
-            >
-              {label}
-              {icon('chevron-right', 16)}
-            </button>
-          ))}
-        </div>
-        <section class="scenario-result" aria-live="polite">
-          <div class="point-mark">{icon(scenario.symbol, 23)}</div>
-          <h3>{scenario.outcome}</h3>
-          <p>{scenario.detail}</p>
-          <p class="scenario-check">
-            {icon('circle-check', 17)}
-            <span>{scenario.check}</span>
-          </p>
-        </section>
-      </div>
-    )
-  }
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'deck-selector': DeckSelector
-  }
+export function ScenarioSelector() {
+  return (
+    <Tabs defaultValue={scenarios[0].label} className="selection-layout" orientation="vertical">
+      <TabsList variant="line" className="scenario-list" aria-label="选择业务场景">
+        {scenarios.map(({ label }) => (
+          <TabsTrigger value={label} key={label}>
+            <span>{label}</span>
+            <Icon name="chevron-right" size={16} />
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {scenarios.map(({ label, outcome, detail, check, symbol }) => (
+        <TabsContent value={label} key={label} className="scenario-content">
+          <Card className="scenario-result">
+            <div className="point-mark">
+              <Icon name={symbol} size={23} />
+            </div>
+            <h3>{outcome}</h3>
+            <p>{detail}</p>
+            <Separator className="scenario-separator" />
+            <p className="scenario-check">
+              <Icon name="circle-check" size={17} />
+              <span>{check}</span>
+            </p>
+          </Card>
+        </TabsContent>
+      ))}
+    </Tabs>
+  )
 }

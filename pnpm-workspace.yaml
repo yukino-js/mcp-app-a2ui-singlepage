@@ -1,0 +1,7 @@
+# The versioned Web Core patch exposes the catalog schemas and the React renderer's utilities.
+# The deck never loads the upstream Web Component entry points.
+overrides:
+  '@a2ui/web_core@0.16.1>lit': '-'
+  '@a2ui/web_core@0.16.1>@lit/context': '-'
+patchedDependencies:
+  '@a2ui/web_core@0.16.1': patches/@a2ui__web_core@0.16.1.patch

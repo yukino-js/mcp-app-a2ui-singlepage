@@ -1,17 +1,17 @@
-import { LitElement } from 'lit'
-import { customElement, state } from 'lit/decorators.js'
+import { useEffect, useRef, useState } from 'react'
 import { A2uiSurface, type ReactCatalogComponent } from '@a2ui/react'
-import { injectStyles } from '@a2ui/react/styles'
 import { MessageProcessor, type SurfaceModel } from '@a2ui/web_core'
-import { basicCatalog } from '@a2ui/web_core/catalogs/basic/v1'
-import { createElement } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
-import { icon } from './icons'
-import './code-block'
+import { travelCatalog } from './a2ui-catalog'
+import { CodeBlock } from './code-block'
+import { Icon } from './icons'
+import { Alert } from './ui/alert'
+import { Button } from './ui/button'
+import { Card } from './ui/card'
+import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group'
 
 const surfaceId = 'travel'
 const version = '1.0' as const
-const create = { version, createSurface: { surfaceId, catalogId: basicCatalog.id } }
+const create = { version, createSurface: { surfaceId, catalogId: travelCatalog.id } }
 const layout = {
   version,
   updateComponents: {
@@ -35,6 +35,7 @@ const layout = {
         id: 'approve',
         component: 'Button',
         child: 'label',
+        variant: 'primary',
         action: { event: { name: 'approve_trip', context: { budget: { '@path': '/budget' } } } },
       },
       { id: 'label', component: 'Text', text: '确认并发送' },
@@ -70,115 +71,99 @@ const frames = [
 
 const stringify = (value: unknown) => JSON.stringify(value, null, 2)
 
-@customElement('deck-a2ui-lab')
-export class A2uiLab extends LitElement {
-  @state() private accessor step = 0
-  @state() private accessor action = ''
-  @state() private accessor failure = ''
-  private root?: Root
-  private processor?: MessageProcessor<ReactCatalogComponent>
-  private mountedSurface?: SurfaceModel<ReactCatalogComponent>
+function createTravelProcessor(onAction: (action: string) => void) {
+  return new MessageProcessor<ReactCatalogComponent>([travelCatalog], undefined, {
+    unifiedOutbound: true,
+    outboundListener: (message) => onAction(stringify(message)),
+  })
+}
 
-  createRenderRoot() {
-    return this
+export function A2uiLab() {
+  const [step, setStep] = useState(0)
+  const [action, setAction] = useState('')
+  const [failure, setFailure] = useState('')
+  const [surface, setSurface] = useState<SurfaceModel<ReactCatalogComponent>>()
+  const processor = useRef<MessageProcessor<ReactCatalogComponent> | null>(null)
+
+  useEffect(() => {
+    processor.current = createTravelProcessor(setAction)
+    return () => {
+      processor.current?.dispose()
+      processor.current = null
+    }
+  }, [])
+
+  const current = frames[step]
+  const displayed = current ?? frames.at(-1)!
+
+  function send() {
+    if (!current || !processor.current) return
+    const errors = processor.current.processMessagesWithErrors(current.message)
+    setFailure(errors.length ? stringify(errors[0]) : '')
+    if (errors.length) return
+    setSurface(processor.current.model.getSurface(surfaceId))
+    setStep(step + 1)
   }
 
-  connectedCallback() {
-    super.connectedCallback()
-    injectStyles()
-    this.processor = this.makeProcessor()
+  function reset() {
+    processor.current?.dispose()
+    processor.current = createTravelProcessor(setAction)
+    setStep(0)
+    setAction('')
+    setFailure('')
+    setSurface(undefined)
   }
 
-  disconnectedCallback() {
-    this.root?.unmount()
-    this.root = undefined
-    this.mountedSurface = undefined
-    this.processor?.dispose()
-    this.processor = undefined
-    super.disconnectedCallback()
-  }
-
-  protected updated() {
-    const mount = this.querySelector('.a2ui-mount')
-    if (!mount) return
-    this.root ??= createRoot(mount)
-    const surface = this.processor?.model.getSurface(surfaceId)
-    if (surface === this.mountedSurface) return
-    this.mountedSurface = surface
-    this.root.render(surface ? createElement(A2uiSurface, { surface }) : null)
-  }
-
-  private makeProcessor() {
-    return new MessageProcessor<ReactCatalogComponent>([basicCatalog], undefined, {
-      unifiedOutbound: true,
-      outboundListener: (message) => {
-        this.action = stringify(message)
-      },
-    })
-  }
-
-  private send() {
-    const frame = frames[this.step]
-    if (!frame || !this.processor) return
-    const errors = this.processor.processMessagesWithErrors(frame.message)
-    this.failure = errors.length ? stringify(errors[0]) : ''
-    if (!errors.length) this.step++
-  }
-
-  private reset() {
-    this.processor?.dispose()
-    this.processor = this.makeProcessor()
-    this.step = 0
-    this.action = ''
-    this.failure = ''
-  }
-
-  render() {
-    const current = frames[this.step]
-    const displayed = current ?? frames.at(-1)!
-    return (
-      <div class="lab-layout">
-        <div class="lab-input">
-          <div class="widget-controls">
-            <button class="action-button" disabled={!current} onClick={() => this.send()}>
-              {icon('send', 15)}
-              {current ? current.label : '已投递全部消息'}
-            </button>
-            <button class="soft-button" onClick={() => this.reset()}>
-              {icon('reset', 15)}重置
-            </button>
-          </div>
-          <deck-code
-            class="lab-code"
-            code={stringify(displayed.message)}
-            label={current ? '待发送消息' : '最后一条消息'}
-          ></deck-code>
+  return (
+    <div className="lab-layout">
+      <div className="lab-input">
+        <div className="widget-controls">
+          <Button size="sm" disabled={!current} onClick={send}>
+            <Icon name="send" size={15} />
+            {current ? current.label : '已投递全部消息'}
+          </Button>
+          <Button variant="outline" size="sm" onClick={reset}>
+            <Icon name="reset" size={15} />
+            重置
+          </Button>
         </div>
-        <div class="lab-output">
-          <div class="panel-label">
-            {icon('panels', 15)}React Surface <span class="ml-auto mono">{this.step} / 4</span>
-          </div>
-          <div class="a2ui-mount"></div>
-          {this.step < 2 ? (
-            <p class="lab-placeholder" role="status">
-              {this.step === 0 ? '等待创建 Surface' : '等待组件图'}
-            </p>
-          ) : null}
-          {this.failure ? (
-            <pre class="lab-event" role="alert">
-              {this.failure}
-            </pre>
-          ) : null}
-          <div class="lab-outbound">
-            <div class="panel-label">{icon('arrow-up-right', 14)}Renderer → Agent</div>
-            <pre class="lab-event" aria-live="polite">
-              {this.action || '暂无消息'}
-            </pre>
-          </div>
-        </div>
+        <CodeBlock
+          className="lab-code"
+          code={stringify(displayed.message)}
+          label={current ? '待发送消息' : '最后一条消息'}
+        />
       </div>
-    )
-  }
+      <Card className="lab-output">
+        <div className="panel-label">
+          <Icon name="panels" size={15} />
+          React Surface{' '}
+          <span className="ml-auto mono">
+            {step} / {frames.length}
+          </span>
+        </div>
+        <div className="a2ui-mount">{surface && <A2uiSurface surface={surface} />}</div>
+        {step < 2 && (
+          <p className="lab-placeholder" role="status">
+            {step === 0 ? '等待创建 Surface' : '等待组件图'}
+          </p>
+        )}
+        {failure && (
+          <Alert variant="destructive">
+            <pre className="lab-event">{failure}</pre>
+          </Alert>
+        )}
+        <div className="lab-outbound">
+          <div className="panel-label">
+            <Icon name="arrow-up-right" size={14} />
+            Renderer → Agent
+          </div>
+          <pre className="lab-event" aria-live="polite">
+            {action || '暂无消息'}
+          </pre>
+        </div>
+      </Card>
+    </div>
+  )
 }
 
 const invalidFrame = {
@@ -190,107 +175,90 @@ const fixedFrame = {
   updateComponents: { surfaceId, components: [{ id: 'root', component: 'Text', text: '预算 ¥680' }] },
 }
 
-@customElement('deck-retry')
-export class DeckRetry extends LitElement {
-  @state() private accessor mode: 'batch' | 'stream' = 'batch'
-  @state() private accessor state: 'ready' | 'error' | 'fixed' = 'ready'
-  @state() private accessor report = ''
-  private processor?: MessageProcessor
+type RetryMode = 'batch' | 'stream'
 
-  createRenderRoot() {
-    return this
-  }
-
-  disconnectedCallback() {
-    this.processor?.dispose()
-    this.processor = undefined
-    super.disconnectedCallback()
-  }
-
-  private reset(mode = this.mode) {
-    this.processor?.dispose()
-    this.processor = undefined
-    this.mode = mode
-    this.state = 'ready'
-    this.report = ''
-  }
-
-  private validate() {
-    const processor = new MessageProcessor([basicCatalog], undefined, { reportErrorsOnly: true })
-    if (this.mode === 'stream') {
-      processor.processMessagesWithErrors(create)
-      this.processor = processor
-    }
-    const errors = processor.processMessagesWithErrors(
-      this.processor ? invalidFrame : [create, invalidFrame],
-    )
-    if (!this.processor) processor.dispose()
-    this.report = errors.length ? stringify(errors[0]) : '校验通过'
-    this.state = 'error'
-  }
-
-  private repair() {
-    const processor =
-      this.processor ?? new MessageProcessor([basicCatalog], undefined, { reportErrorsOnly: true })
-    const errors = processor.processMessagesWithErrors(
-      this.processor ? fixedFrame : [create, fixedFrame],
-    )
-    if (!this.processor) processor.dispose()
-    this.report = errors.length ? stringify(errors[0]) : '校验通过'
-    this.state = 'fixed'
-  }
-
-  render() {
-    return (
-      <div class="retry-layout">
-        <div class="widget-controls">
-          <div class="segmented" role="group" aria-label="重试模式">
-            <button aria-pressed={String(this.mode === 'batch')} onClick={() => this.reset('batch')}>
-              完整批次
-            </button>
-            <button aria-pressed={String(this.mode === 'stream')} onClick={() => this.reset('stream')}>
-              渐进投递
-            </button>
-          </div>
-          <button
-            class="action-button"
-            onClick={() =>
-              this.state === 'ready'
-                ? this.validate()
-                : this.state === 'error'
-                  ? this.repair()
-                  : this.reset()
-            }
-          >
-            {this.state === 'ready' ? '校验错误消息' : this.state === 'error' ? '应用修正' : '重新实验'}
-          </button>
-        </div>
-        <div class="retry-panes">
-          <deck-code
-            code={stringify(this.state === 'fixed' ? fixedFrame : invalidFrame)}
-            label={this.state === 'fixed' ? '预设修正' : '待校验消息'}
-          ></deck-code>
-          <div class="retry-report" aria-live="polite">
-            <div class="panel-label">
-              {icon('shield', 15)}
-              校验结果
-            </div>
-            <p>
-              {this.mode === 'batch'
-                ? '出错时丢弃候选状态，再验证完整候选批次。'
-                : '保留已创建的 Surface，在原状态上补发修正。'}
-            </p>
-            {this.report ? <pre class="lab-event">{this.report}</pre> : null}
-          </div>
-        </div>
-      </div>
-    )
-  }
+function retryProcessor() {
+  return new MessageProcessor([travelCatalog], undefined, { reportErrorsOnly: true })
 }
 
-declare global {
-  interface HTMLElementTagNameMap {
-    'deck-a2ui-lab': A2uiLab
-    'deck-retry': DeckRetry
+export function RetryLab() {
+  const [mode, setMode] = useState<RetryMode>('batch')
+  const [state, setState] = useState<'ready' | 'error' | 'fixed'>('ready')
+  const [report, setReport] = useState('')
+  const streamProcessor = useRef<ReturnType<typeof retryProcessor> | null>(null)
+  useEffect(() => () => streamProcessor.current?.dispose(), [])
+
+  function reset(nextMode = mode) {
+    streamProcessor.current?.dispose()
+    streamProcessor.current = null
+    setMode(nextMode)
+    setState('ready')
+    setReport('')
   }
+
+  function runFrame(frame: typeof invalidFrame | typeof fixedFrame) {
+    if (mode === 'stream' && !streamProcessor.current) {
+      streamProcessor.current = retryProcessor()
+      streamProcessor.current.processMessagesWithErrors(create)
+    }
+    const processor = streamProcessor.current ?? retryProcessor()
+    const errors = processor.processMessagesWithErrors(streamProcessor.current ? frame : [create, frame])
+    if (!streamProcessor.current) processor.dispose()
+    setReport(errors.length ? stringify(errors[0]) : '校验通过')
+    setState(errors.length ? 'error' : 'fixed')
+  }
+
+  return (
+    <div className="retry-layout">
+      <div className="widget-controls">
+        <ToggleGroup
+          size="sm"
+          variant="outline"
+          spacing={0}
+          aria-label="重试模式"
+          value={[mode]}
+          onValueChange={([next]) => {
+            if (next === 'batch' || next === 'stream') reset(next)
+          }}
+        >
+          <ToggleGroupItem value="batch">完整批次</ToggleGroupItem>
+          <ToggleGroupItem value="stream">渐进投递</ToggleGroupItem>
+        </ToggleGroup>
+        <Button
+          size="sm"
+          onClick={() =>
+            state === 'ready'
+              ? runFrame(invalidFrame)
+              : state === 'error'
+                ? runFrame(fixedFrame)
+                : reset()
+          }
+        >
+          {state === 'ready' ? '校验错误消息' : state === 'error' ? '应用修正' : '重新实验'}
+        </Button>
+      </div>
+      <div className="retry-panes">
+        <CodeBlock
+          code={stringify(state === 'fixed' ? fixedFrame : invalidFrame)}
+          label={state === 'fixed' ? '预设修正' : '待校验消息'}
+        />
+        <Card className="retry-report" aria-live="polite">
+          <div className="panel-label">
+            <Icon name="shield" size={15} />
+            校验结果
+          </div>
+          <p>
+            {mode === 'batch'
+              ? '出错时丢弃候选状态，再验证完整候选批次。'
+              : '保留已创建的 Surface，在原状态上补发修正。'}
+          </p>
+          {report && (
+            <pre className="lab-event" data-result={state}>
+              {report}
+            </pre>
+          )}
+        </Card>
+      </div>
+    </div>
+  )
 }

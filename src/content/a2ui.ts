@@ -10,7 +10,7 @@ export const a2ui = chapterSlides('a2ui', [
       graph: `flowchart LR
       L["LLM / 确定性业务逻辑"] --> A["Agent SDK"]
       A -->|"有序 JSON 消息"| C["Core SDK"]
-      C --> R["React / Lit / 原生渲染器"]
+      C --> R["React / Angular / 原生渲染器"]
       R -.->|"action / RPC / error"| A`,
       items: [
         ['Agent SDK', '能力协商、目录提示、推理格式编译、状态化校验与修复。'],
@@ -324,7 +324,7 @@ export const a2ui = chapterSlides('a2ui', [
     takeaway: '针对长期稳定、规则强的核心流程，固定原生界面也值得纳入选项。',
     notes: [
       '声明式数据可以避免把来自 Agent 的任意脚本交给宿主执行。自定义组件依然可能因为未经验证的属性或 native bridge 暴露风险。',
-      'React、Lit、Angular 共享 Web Core。Flutter、SwiftUI、Compose 等覆盖情况以对应 SDK 声明及真实 conformance 为准。',
+      'React、Angular 等 Web 渲染器共享 Web Core。Flutter、SwiftUI、Compose 等覆盖情况以对应 SDK 声明及真实 conformance 为准。',
     ],
     sources: ['a2ui', 'renderers', 'v1', 'react'],
   },

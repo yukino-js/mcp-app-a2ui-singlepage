@@ -1,34 +1,20 @@
-import { LitElement } from 'lit'
-import { customElement, property, state } from 'lit/decorators.js'
-import { unsafeSVG } from 'lit/directives/unsafe-svg.js'
+import { useEffect, useRef, useState } from 'react'
 import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js'
+import { Card } from './ui/card'
 
 let diagramQueue: Promise<unknown> = Promise.resolve()
 let nextDiagramId = 0
 
-@customElement('deck-diagram')
-export class DeckDiagram extends LitElement {
-  @property({ attribute: false }) accessor graph = ''
-  @property({ type: String }) accessor label = ''
-  @property({ type: Boolean }) accessor light = false
-  @state() private accessor markup = ''
-  @state() private accessor failed = false
-  private request = 0
-
-  createRenderRoot() {
-    return this
-  }
-
-  protected updated(changes: Map<PropertyKey, unknown>) {
-    if (!changes.has('graph') && !changes.has('light')) return
-    const request = ++this.request
-    const dark = !this.light
-    const graph = this.graph
-    this.failed = false
+export function Diagram({ graph, label, light }: { graph: string; label: string; light: boolean }) {
+  const [result, setResult] = useState<{ graph: string; light: boolean; svg?: string }>()
+  useEffect(() => {
+    let active = true
+    const dark = !light
     diagramQueue = diagramQueue
       .then(async () => {
-        if (!this.isConnected || request !== this.request) return
+        if (!active) return
         const { default: mermaid } = await import('mermaid')
+        if (!active) return
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: 'strict',
@@ -46,7 +32,7 @@ export class DeckDiagram extends LitElement {
           themeVariables: {
             fontFamily: 'system-ui, sans-serif',
             fontSize: '14px',
-            primaryColor: dark ? '#202e4a' : '#eef0ff',
+            primaryColor: dark ? '#24334b' : '#eef0ff',
             primaryBorderColor: dark ? '#57678e' : '#a4adda',
             primaryTextColor: dark ? '#f3f5ff' : '#20264d',
             lineColor: dark ? '#9eaed5' : '#5b6798',
@@ -62,29 +48,31 @@ export class DeckDiagram extends LitElement {
           },
         })
         const { svg } = await mermaid.render('deck-diagram-' + ++nextDiagramId, graph)
-        if (this.isConnected && request === this.request) this.markup = svg
+        if (active) setResult({ graph, light, svg })
       })
       .catch(() => {
-        if (this.isConnected && request === this.request) this.failed = true
+        if (active) setResult({ graph, light })
       })
-  }
+    return () => {
+      active = false
+    }
+  }, [graph, light])
 
-  render() {
-    return (
-      <figure class="diagram-panel">
-        <figcaption class="panel-label">{this.label}</figcaption>
-        <div class="diagram-drawing" role="img" aria-label={this.label}>
-          {this.failed ? (
-            <pre>{this.graph}</pre>
-          ) : this.markup ? (
-            unsafeSVG(this.markup)
-          ) : (
-            <span class="muted">正在绘制协议图…</span>
-          )}
-        </div>
-      </figure>
-    )
-  }
+  const current = result?.graph === graph && result.light === light ? result : undefined
+  return (
+    <Card className="diagram-panel">
+      <div className="panel-label">{label}</div>
+      <div className="diagram-drawing" role="img" aria-label={label}>
+        {current?.svg ? (
+          <div dangerouslySetInnerHTML={{ __html: current.svg }} />
+        ) : current ? (
+          <pre>{graph}</pre>
+        ) : (
+          <span className="text-muted-foreground">正在绘制协议图…</span>
+        )}
+      </div>
+    </Card>
+  )
 }
 
 const preference = [
@@ -97,27 +85,18 @@ const preference = [
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip)
 
-@customElement('deck-paper-chart')
-export class DeckPaperChart extends LitElement {
-  @property({ type: Boolean }) accessor light = false
-  private chart?: Chart<'bar'>
-
-  createRenderRoot() {
-    return this
-  }
-
-  protected updated() {
-    const canvas = this.querySelector('canvas')
-    if (!canvas) return
-    this.chart?.destroy()
-    this.chart = new Chart(canvas, {
+export function PaperChart({ light }: { light: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    if (!canvas.current) return
+    const chart = new Chart(canvas.current, {
       type: 'bar',
       data: {
         labels: preference.map(([label]) => label),
         datasets: [
           {
             data: preference.map(([, score]) => score),
-            backgroundColor: this.light
+            backgroundColor: light
               ? ['#6978aa', '#6b53d8', '#8a9ac5', '#a5afd0', '#b8c4dc']
               : ['#61759c', '#ab98ff', '#64789f', '#536589', '#455779'],
             borderRadius: 5,
@@ -135,12 +114,12 @@ export class DeckPaperChart extends LitElement {
           x: {
             min: 0,
             max: 2000,
-            ticks: { color: this.light ? '#53617b' : '#aebcdd', maxTicksLimit: 5 },
-            grid: { color: this.light ? '#dbe1ef' : '#31405d' },
+            ticks: { color: light ? '#53617b' : '#aebcdd', maxTicksLimit: 5 },
+            grid: { color: light ? '#dbe1ef' : '#31405d' },
             border: { display: false },
           },
           y: {
-            ticks: { color: this.light ? '#26324b' : '#d7e1f8' },
+            ticks: { color: light ? '#26324b' : '#d7e1f8' },
             grid: { display: false },
             border: { display: false },
           },
@@ -148,48 +127,35 @@ export class DeckPaperChart extends LitElement {
         plugins: { tooltip: { callbacks: { label: (item) => 'Elo ' + item.parsed.x?.toFixed(1) } } },
       },
     })
-  }
+    return () => chart.destroy()
+  }, [light])
 
-  disconnectedCallback() {
-    this.chart?.destroy()
-    this.chart = undefined
-    super.disconnectedCallback()
-  }
-
-  render() {
-    return (
-      <div class="study-layout">
-        <figure class="chart-panel">
-          <figcaption class="panel-label">LMArena · 用户偏好 Elo（表 1）</figcaption>
-          <div class="chart-drawing">
-            <canvas
-              role="img"
-              aria-label={preference.map(([name, score]) => name + ' ' + score).join('，')}
-            ></canvas>
-          </div>
-        </figure>
-        <div class="study-stats">
-          <div>
-            <strong>
-              82.8<span>%</span>
-            </strong>
-            <p>LMArena 对 Markdown 的成对偏好胜率</p>
-          </div>
-          <div>
-            <strong>
-              90.5<span>%</span>
-            </strong>
-            <p>Information Seeking 对 Markdown 的成对偏好胜率</p>
-          </div>
+  return (
+    <div className="study-layout">
+      <Card className="chart-panel">
+        <div className="panel-label">LMArena · 用户偏好 Elo（表 1）</div>
+        <div className="chart-drawing">
+          <canvas
+            ref={canvas}
+            role="img"
+            aria-label={preference.map(([name, score]) => name + ' ' + score).join('，')}
+          ></canvas>
+        </div>
+      </Card>
+      <div className="study-stats">
+        <div>
+          <strong>
+            82.8<span>%</span>
+          </strong>
+          <p>LMArena 对 Markdown 的成对偏好胜率</p>
+        </div>
+        <div>
+          <strong>
+            90.5<span>%</span>
+          </strong>
+          <p>Information Seeking 对 Markdown 的成对偏好胜率</p>
         </div>
       </div>
-    )
-  }
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'deck-diagram': DeckDiagram
-    'deck-paper-chart': DeckPaperChart
-  }
+    </div>
+  )
 }

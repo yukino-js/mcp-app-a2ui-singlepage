@@ -1,0 +1,208 @@
+diff --git a/package.json b/package.json
+index 8b6d1967ee187d37b8a5c4a294d61d9b558958c3..8790bc77a86c37ad09b0ade55e20eae71c38ac88 100644
+--- a/package.json
++++ b/package.json
+@@ -125,6 +125,10 @@
+     "./styles/*": {
+       "types": "./src/v0_8/styles/*.d.ts",
+       "default": "./src/v0_8/styles/*.js"
++    },
++    "./catalogs/basic/v1/component-apis": {
++      "types": "./src/catalogs/basic/v1/component-apis.d.ts",
++      "default": "./src/catalogs/basic/v1/component-apis.js"
+     }
+   },
+   "type": "module",
+diff --git a/src/catalogs/basic/v1/component-apis.d.ts b/src/catalogs/basic/v1/component-apis.d.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..c61c78852afaffe02e2c59025fc58618b952fb6c
+--- /dev/null
++++ b/src/catalogs/basic/v1/component-apis.d.ts
+@@ -0,0 +1,17 @@
++/*
++ * Copyright 2024 Google LLC
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++export { BASIC_CATALOG_DOCUMENT_OPTIONS, ButtonApi, ColumnApi, TextApi, TextFieldApi } from './components/basic_components.js';
++export { BASIC_FUNCTIONS } from './functions/basic_functions.js';
+diff --git a/src/catalogs/basic/v1/component-apis.js b/src/catalogs/basic/v1/component-apis.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..c61c78852afaffe02e2c59025fc58618b952fb6c
+--- /dev/null
++++ b/src/catalogs/basic/v1/component-apis.js
+@@ -0,0 +1,17 @@
++/*
++ * Copyright 2024 Google LLC
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++export { BASIC_CATALOG_DOCUMENT_OPTIONS, ButtonApi, ColumnApi, TextApi, TextFieldApi } from './components/basic_components.js';
++export { BASIC_FUNCTIONS } from './functions/basic_functions.js';
+diff --git a/src/universal/basic_catalog/directives/markdown-renderer.d.ts b/src/universal/basic_catalog/directives/markdown-renderer.d.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..c41f42f1dd108b2a2143f80b2ee8f11dbc85dcd2
+--- /dev/null
++++ b/src/universal/basic_catalog/directives/markdown-renderer.d.ts
+@@ -0,0 +1,16 @@
++/*
++ * Copyright 2024 Google LLC
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++export { setMarkdownRenderer, getMarkdownRenderer } from './markdown.js';
+diff --git a/src/universal/basic_catalog/directives/markdown-renderer.js b/src/universal/basic_catalog/directives/markdown-renderer.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..0027ea33f72b830afe56dcd039649d405d99f06a
+--- /dev/null
++++ b/src/universal/basic_catalog/directives/markdown-renderer.js
+@@ -0,0 +1,32 @@
++/*
++ * Copyright 2024 Google LLC
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++let globalMarkdownRenderer;
++/**
++ * Sets the global markdown renderer for basic catalog text components.
++ * Host applications or renderer packages can register a renderer (e.g. from `@a2ui/markdown-it`)
++ * to automatically render markdown without explicit per-component context configuration.
++ *
++ * NOTE: The provided renderer is responsible for sanitizing its generated HTML output.
++ */
++export function setMarkdownRenderer(renderer) {
++    globalMarkdownRenderer = renderer;
++}
++/**
++ * Gets the currently registered global markdown renderer, if any.
++ */
++export function getMarkdownRenderer() {
++    return globalMarkdownRenderer;
++}
+diff --git a/src/universal/basic_catalog/directives/markdown.js b/src/universal/basic_catalog/directives/markdown.js
+index a96176a13176605e2f2abe6b12c545b0e37fea5d..4a4094fc9704a67888873d196102098a95f226f9 100644
+--- a/src/universal/basic_catalog/directives/markdown.js
++++ b/src/universal/basic_catalog/directives/markdown.js
+@@ -17,23 +17,8 @@ import { html, noChange } from 'lit';
+ import { directive } from 'lit/directive.js';
+ import { AsyncDirective } from 'lit/async-directive.js';
+ import { unsafeHTML } from 'lit/directives/unsafe-html.js';
+-let globalMarkdownRenderer;
+-/**
+- * Sets the global markdown renderer for basic catalog text components.
+- * Host applications or renderer packages can register a renderer (e.g. from `@a2ui/markdown-it`)
+- * to automatically render markdown without explicit per-component context configuration.
+- *
+- * NOTE: The provided renderer is responsible for sanitizing its generated HTML output.
+- */
+-export function setMarkdownRenderer(renderer) {
+-    globalMarkdownRenderer = renderer;
+-}
+-/**
+- * Gets the currently registered global markdown renderer, if any.
+- */
+-export function getMarkdownRenderer() {
+-    return globalMarkdownRenderer;
+-}
++import { getMarkdownRenderer } from './markdown-renderer.js';
++export { setMarkdownRenderer, getMarkdownRenderer } from './markdown-renderer.js';
+ /** @internal For testing purposes only */
+ export function resetMarkdownWarningLoggedForTesting() {
+     MarkdownDirective.resetWarningForTesting();
+@@ -51,7 +36,7 @@ class MarkdownDirective extends AsyncDirective {
+         MarkdownDirective.defaultMarkdownWarningLogged = false;
+     }
+     update(_part, [value, markdownRenderer, markdownOptions]) {
+-        const effectiveRenderer = markdownRenderer ?? globalMarkdownRenderer;
++        const effectiveRenderer = markdownRenderer ?? getMarkdownRenderer();
+         const jsonTagClassMap = JSON.stringify(markdownOptions?.tagClassMap);
+         if (this.lastValue === value &&
+             this.lastRenderer === effectiveRenderer &&
+@@ -64,7 +49,7 @@ class MarkdownDirective extends AsyncDirective {
+         return this.render(value, effectiveRenderer, markdownOptions);
+     }
+     render(value, markdownRenderer, markdownOptions) {
+-        const effectiveRenderer = markdownRenderer ?? globalMarkdownRenderer;
++        const effectiveRenderer = markdownRenderer ?? getMarkdownRenderer();
+         if (effectiveRenderer) {
+             // Discard stale results from previous in-flight asynchronous renders
+             // if a newer render request is initiated before earlier promises resolve.
+diff --git a/src/universal/index.d.ts b/src/universal/index.d.ts
+index 117731032670535e55823d94ba7a1a2936c5f2e1..d70886c6e3eef0d61baf1e90614e1c2f0c3f1f7b 100644
+--- a/src/universal/index.d.ts
++++ b/src/universal/index.d.ts
+@@ -1,12 +1,8 @@
+-export { type A2uiChildRef, A2uiLitElement, type CheckableResolvedProps, type ResolvedAccessibilityAttributes, type ResolvedChildList, type ResolvedChildRef, } from './a2ui-lit-element.js';
+-export { A2uiController } from './a2ui-controller.js';
+ export { A2UI_ELEMENT_CONNECTED_EVENT, dispatchA2uiElementConnected, } from './element_connected_event.js';
+ export type { A2uiWebComponentElement } from './a2ui_web_component_element.js';
+ export { registerUniversalElement } from './register_universal_element.js';
+ export { isWebComponentImplementation } from './is_web_component_implementation.js';
+-export { renderA2uiNode } from './render-a2ui-node.js';
+ export { sanitizeMediaUrl } from '../common/sanitize_media_url.js';
+ export { bindHostAccessibility, createAccessibilityTargets, type AccessibilityTargets, } from './host_accessibility.js';
+-export { getMarkdownRenderer, markdown, setMarkdownRenderer, } from './basic_catalog/directives/directives.js';
++export { getMarkdownRenderer, setMarkdownRenderer, } from './basic_catalog/directives/markdown-renderer.js';
+ export type { WebComponentImplementation } from './web_component_implementation.js';
+-//# sourceMappingURL=index.d.ts.map
+\ No newline at end of file
+diff --git a/src/universal/index.js b/src/universal/index.js
+index 6fd516029efbef1c8c8b6131eb79c4a9d88a7668..582d4a7d8fb33d3043a4d18d51bddde65bb65156 100644
+--- a/src/universal/index.js
++++ b/src/universal/index.js
+@@ -13,13 +13,9 @@
+  * See the License for the specific language governing permissions and
+  * limitations under the License.
+  */
+-export { A2uiLitElement, } from './a2ui-lit-element.js';
+-export { A2uiController } from './a2ui-controller.js';
+ export { A2UI_ELEMENT_CONNECTED_EVENT, dispatchA2uiElementConnected, } from './element_connected_event.js';
+ export { registerUniversalElement } from './register_universal_element.js';
+ export { isWebComponentImplementation } from './is_web_component_implementation.js';
+-export { renderA2uiNode } from './render-a2ui-node.js';
+ export { sanitizeMediaUrl } from '../common/sanitize_media_url.js';
+ export { bindHostAccessibility, createAccessibilityTargets, } from './host_accessibility.js';
+-export { getMarkdownRenderer, markdown, setMarkdownRenderer, } from './basic_catalog/directives/directives.js';
+-//# sourceMappingURL=index.js.map
+\ No newline at end of file
++export { getMarkdownRenderer, setMarkdownRenderer, } from './basic_catalog/directives/markdown-renderer.js';

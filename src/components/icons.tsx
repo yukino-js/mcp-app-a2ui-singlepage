@@ -34,10 +34,10 @@ import {
   TriangleAlert,
   Workflow,
   X,
-  createElement,
-} from 'lucide'
+  type LucideIcon,
+} from 'lucide-react'
 
-const icons: Record<string, Parameters<typeof createElement>[0]> = {
+const icons: Record<string, LucideIcon> = {
   activity: Activity,
   'arrow-down': ArrowDown,
   'arrow-down-left': ArrowDownLeft,
@@ -75,12 +75,7 @@ const icons: Record<string, Parameters<typeof createElement>[0]> = {
   x: X,
 }
 
-export function icon(name: string, size = 18) {
-  return createElement(icons[name] ?? FileText, {
-    width: size,
-    height: size,
-    'aria-hidden': 'true',
-    'stroke-width': '1.7',
-    focusable: 'false',
-  })
+export function Icon({ name, size = 18 }: { name: string; size?: number }) {
+  const Symbol = icons[name] ?? FileText
+  return <Symbol className="deck-icon" size={size} aria-hidden="true" strokeWidth={1.7} />
 }

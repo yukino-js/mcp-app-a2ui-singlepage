@@ -151,7 +151,7 @@ const root = useSyncExternalStore(subscribe, getSnapshot);`,
     summary: '修改预算观察绑定，确认后查看 action。',
     visual: { kind: 'lab' },
     notes: [
-      '实验使用 @a2ui/react 和 @a2ui/web_core 0.16.1，运行内置 Basic Catalog。',
+      '实验使用 @a2ui/react 和 @a2ui/web_core 0.16.1。实验沿用 Basic Catalog 的 Schema，由 shadcn Base UI 组件实现输入和按钮。',
       '修改输入会通过 GenericBinder 写入 /budget，另一个 Text 节点的 formatString 表达式与预览同步更新。后续状态帧只修改 /status。',
       '审批按钮仅记录本地事件。',
     ],
