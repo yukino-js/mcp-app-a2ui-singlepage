@@ -147,13 +147,13 @@ export function PaperChart({ light }: { light: boolean }) {
           <strong>
             82.8<span>%</span>
           </strong>
-          <p>LMArena 对 Markdown 的成对偏好胜率</p>
+          <p>生成式 UI 对比 Markdown 胜率（LMArena）</p>
         </div>
         <div>
           <strong>
             90.5<span>%</span>
           </strong>
-          <p>Information Seeking 对 Markdown 的成对偏好胜率</p>
+          <p>生成式 UI 对比 Markdown 胜率（信息检索题集）</p>
         </div>
       </div>
     </div>

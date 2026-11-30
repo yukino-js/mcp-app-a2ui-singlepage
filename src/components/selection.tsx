@@ -5,34 +5,35 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 
 const scenarios = [
   {
-    label: '第三方聊天宿主的路线地图',
+    label: '向第三方聊天客户端分发路线地图',
     outcome: 'MCP Apps',
     detail:
-      '地图需要拖拽、缩放和多图层，已有 Web 地图实现。把完整 View 随 MCP 工具部署，借 Host 桥接查询。',
-    check: '在各目标宿主确认扩展支持、CSP、尺寸及文本回退。',
+      '地图涉及拖拽、缩放与多图层联动，且已有成熟 Web 实现。将自包含 View 随 MCP 工具发布，经 Host 桥接查询接口。',
+    check: '逐一核验目标宿主的扩展支持度、resourceDomains CSP 白名单、容器尺寸与纯文本兜底。',
     symbol: 'box',
   },
   {
-    label: '自有移动端的报销澄清表单',
+    label: '自有 Web 与移动端共用的报销补全表单',
     outcome: 'A2UI',
     detail:
-      'Agent 根据缺失字段选择控件，Web 和移动端复用数据契约。终端用各自组件实现统一的验证、无障碍及样式。',
-    check: '核对各端 Catalog 覆盖、版本协商及中途断线恢复。',
+      'Agent 按当前缺失票据字段动态编排输入控件，Web 与移动端消费同一套 JSON 契约，各自用原生组件保证统一视觉与无障碍体验。',
+    check: '锁定两端 Catalog 组件覆盖率、协议版本协商及弱网断流后的状态恢复。',
     symbol: 'layers',
   },
   {
-    label: '固定流程的付款确认',
-    outcome: '固定宿主界面',
-    detail: '确认字段、风控步骤和撤销语义长期固定。由团队实现稳定交互，Agent 只提供用于核对的业务数据。',
-    check: '在可信界面展示收款方、金额、凭据和确认结果。',
+    label: '规则长期固定的最终放款与支付确认',
+    outcome: '确定性宿主原生界面',
+    detail:
+      '核对字段、风控校验和撤销语义长期稳定。直接由前端团队维护确定性组件，Agent 仅负责准备待核对的结构化单据数据。',
+    check: '在可信原生视图中醒目展示收款方、金额与风险提示，服务端独立完成验签与幂等扣款。',
     symbol: 'shield',
   },
   {
-    label: '审批工作区内的专业地图',
-    outcome: 'A2UI + MCP Apps',
+    label: '差旅审批工作台内嵌交互式航线图',
+    outcome: 'A2UI + MCP Apps 组合',
     detail:
-      '用 A2UI 组织说明、表单与审批卡，用隔离的 MCP App 承载复杂地图。业务服务统一管理行程和审批状态。',
-    check: '给两种容器分配明确的状态与权限边界，验证两条回程。',
+      '外围审批流、预算调整与状态反馈用 A2UI 驱动宿主组件库；局部复杂航线地图放入隔离的 MCP App 容器，后端服务统一收敛单据状态。',
+    check: '划清两类容器的状态归属与权限边界，端到端联调两条上行通道与超时兜底。',
     symbol: 'workflow',
   },
 ]

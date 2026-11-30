@@ -117,7 +117,8 @@ function VisualBody({ visual, light }: { visual: Visual; light: boolean }) {
             code={visual.code}
             label={visual.label}
             language={
-              /TypeScript|JSON Pointer|绝对路径|React|\.tsx/.test(visual.label) ? 'typescript' : 'json'
+              visual.language ??
+              (/TypeScript|JSON Pointer|绝对路径|React|\.tsx/.test(visual.label) ? 'typescript' : 'json')
             }
           />
           <Points items={visual.items} variant="detail" />

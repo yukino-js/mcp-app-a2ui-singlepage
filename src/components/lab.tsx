@@ -36,7 +36,12 @@ const layout = {
         component: 'Button',
         child: 'label',
         variant: 'primary',
-        action: { event: { name: 'approve_trip', context: { budget: { '@path': '/budget' } } } },
+        action: {
+          event: {
+            name: 'approve_trip',
+            context: { tripId: 'sh-hz', budget: { '@path': '/budget' } },
+          },
+        },
       },
       { id: 'label', component: 'Text', text: '确认并发送' },
     ],
@@ -63,7 +68,7 @@ const frames = [
       updateDataModel: {
         surfaceId,
         path: '/status',
-        value: '已更新行程 · 上海 → 苏州',
+        value: '已改签行程 · 上海 → 苏州',
       },
     },
   },
@@ -144,7 +149,7 @@ export function A2uiLab() {
         <div className="a2ui-mount">{surface && <A2uiSurface surface={surface} />}</div>
         {step < 2 && (
           <p className="lab-placeholder" role="status">
-            {step === 0 ? '等待创建 Surface' : '等待组件图'}
+            {step === 0 ? '等待创建 Surface' : 'Surface 已创建，等待 root 组件图'}
           </p>
         )}
         {failure && (
@@ -158,7 +163,7 @@ export function A2uiLab() {
             Renderer → Agent
           </div>
           <pre className="lab-event" aria-live="polite">
-            {action || '暂无消息'}
+            {action || '暂无上行消息'}
           </pre>
         </div>
       </Card>
@@ -204,9 +209,26 @@ export function RetryLab() {
     const processor = streamProcessor.current ?? retryProcessor()
     const errors = processor.processMessagesWithErrors(streamProcessor.current ? frame : [create, frame])
     if (!streamProcessor.current) processor.dispose()
-    setReport(errors.length ? stringify(errors[0]) : '校验通过')
+    setReport(
+      errors.length
+        ? stringify(errors[0])
+        : mode === 'batch'
+          ? '批次校验通过 · 一次性提交完整消息组'
+          : '增量校验通过 · 在已创建的 Surface "travel" 上完成补发',
+    )
     setState(errors.length ? 'error' : 'fixed')
   }
+
+  const activeFrame = state === 'fixed' ? fixedFrame : invalidFrame
+  const displayedPayload = mode === 'batch' ? [create, activeFrame] : activeFrame
+  const codeLabel =
+    mode === 'batch'
+      ? state === 'fixed'
+        ? '重发候选批次（2 条消息）'
+        : '待校验批次（2 条消息）'
+      : state === 'fixed'
+        ? '补发修正帧（仅增量消息）'
+        : '待投递增量帧（createSurface 已生效）'
 
   return (
     <div className="retry-layout">
@@ -234,14 +256,11 @@ export function RetryLab() {
                 : reset()
           }
         >
-          {state === 'ready' ? '校验错误消息' : state === 'error' ? '应用修正' : '重新实验'}
+          {state === 'ready' ? '校验错误消息' : state === 'error' ? '应用修正并重试' : '重新实验'}
         </Button>
       </div>
       <div className="retry-panes">
-        <CodeBlock
-          code={stringify(state === 'fixed' ? fixedFrame : invalidFrame)}
-          label={state === 'fixed' ? '预设修正' : '待校验消息'}
-        />
+        <CodeBlock code={stringify(displayedPayload)} label={codeLabel} />
         <Card className="retry-report" aria-live="polite">
           <div className="panel-label">
             <Icon name="shield" size={15} />
@@ -249,8 +268,8 @@ export function RetryLab() {
           </div>
           <p>
             {mode === 'batch'
-              ? '出错时丢弃候选状态，再验证完整候选批次。'
-              : '保留已创建的 Surface，在原状态上补发修正。'}
+              ? '批次模式：任一消息失败即丢弃整组候选状态，修正后重新校验完整批次。'
+              : '流式模式：保留已落地的 Surface 状态，仅针对失败帧补发增量修正。'}
           </p>
           {report && (
             <pre className="lab-event" data-result={state}>

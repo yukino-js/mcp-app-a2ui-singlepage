@@ -4,7 +4,7 @@ export type Visual =
   | { kind: 'cover' }
   | { kind: 'cards'; items: Point[] }
   | { kind: 'flow'; items: Point[] }
-  | { kind: 'code'; label: string; code: string; items: Point[] }
+  | { kind: 'code'; label: string; language?: 'json' | 'typescript'; code: string; items: Point[] }
   | { kind: 'table'; headers: string[]; rows: string[][] }
   | { kind: 'diagram'; label: string; graph: string; items: Point[] }
   | { kind: 'chart' | 'lab' | 'retry' | 'selector' }
