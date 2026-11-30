@@ -157,7 +157,7 @@ kbd {
   @apply flex min-h-0 flex-col gap-4 border-r border-line bg-sidebar px-[17px] pt-[26px] pb-[21px];
 }
 .outline-heading {
-  @apply px-[10px] text-xs font-semibold tracking-[0.1em] text-faint;
+  @apply px-[10px] text-xs leading-normal font-semibold tracking-[0.1em] text-faint;
 }
 .deck-outline {
   @apply grid content-start gap-1;
@@ -185,13 +185,13 @@ kbd {
   @apply bg-card font-[650] text-foreground;
 }
 .outline-slide[aria-current='page']::before {
-  @apply absolute top-[calc(50%_-_2px)] left-[-9px] size-[5px] rounded-full bg-accent-foreground content-[''];
+  @apply absolute top-[calc(50%_-_2px)] left-[-9px] size-[5px] rounded-[50%] bg-accent-foreground content-[''];
 }
 .presentation {
   @apply mx-auto grid min-h-0 min-w-0 w-full max-w-[1760px] grid-rows-[auto_minmax(0,1fr)_auto] px-[clamp(18px,2.7vw,44px)] pt-[17px] pb-[22px];
 }
 .stage-meta {
-  @apply min-w-0 gap-[10px] px-0.5 pb-3 text-xs text-muted-foreground;
+  @apply min-w-0 gap-[10px] px-0.5 pb-3 text-xs leading-normal text-muted-foreground;
 }
 .stage-location {
   @apply flex min-w-0 items-center gap-2.5 whitespace-nowrap;
@@ -206,7 +206,7 @@ kbd {
   @apply min-h-[28px] gap-[7px] px-2 text-muted-foreground;
 }
 .stage-scroll {
-  @apply min-h-0 min-w-0 overflow-hidden rounded-[18px] border border-border bg-background shadow-[0_18px_50px_var(--shadow)];
+  @apply min-h-0 min-w-0 overflow-hidden rounded-[18px] border border-border bg-background [box-shadow:0_18px_50px_var(--shadow)];
 }
 .stage-scroll [data-slot='scroll-area-viewport'] {
   @apply overscroll-contain;
@@ -243,7 +243,7 @@ kbd {
 }
 
 .cover-baselines {
-  @apply col-span-full flex flex-wrap gap-x-[23px] gap-y-3 border-t border-border pt-[17px] text-xs text-muted-foreground;
+  @apply col-span-full flex flex-wrap gap-x-[23px] gap-y-3 border-t border-border pt-[17px] text-xs leading-normal text-muted-foreground;
 }
 .cover-baselines span {
   @apply flex items-center gap-[7px];
@@ -259,25 +259,25 @@ kbd {
   @apply absolute inset-y-0 inset-x-[-8%] z-[-2] bg-[linear-gradient(90deg,var(--border)_1px,transparent_1px),linear-gradient(var(--border)_1px,transparent_1px)] opacity-70 [background-size:25px_25px] [mask-image:radial-gradient(ellipse,#000_16%,transparent_71%)];
 }
 .visual-orbit {
-  @apply absolute inset-y-[7%] inset-x-[18%] z-[-1] rotate-[-32deg] rounded-full border border-[color:color-mix(in_srgb,var(--accent)_23%,transparent)];
+  @apply absolute inset-y-[7%] inset-x-[18%] z-[-1] rounded-[50%] border border-[color:color-mix(in_srgb,var(--accent)_23%,transparent)] [transform:rotate(-32deg)];
 }
 .orbit-two {
-  @apply inset-y-[14%] inset-x-[8%] rotate-[33deg] border-[color:color-mix(in_srgb,var(--secondary-accent)_22%,transparent)];
+  @apply inset-y-[14%] inset-x-[8%] border-[color:color-mix(in_srgb,var(--secondary-accent)_22%,transparent)] [transform:rotate(33deg)];
 }
 .visual-vertical {
   @apply absolute inset-y-[6%] inset-x-1/2 z-[-1] border-l border-dashed border-[color:color-mix(in_srgb,var(--accent)_28%,transparent)];
 }
 .visual-marker {
-  @apply absolute z-[-1] size-[6px] rounded-full bg-secondary-accent shadow-[0_0_12px_var(--secondary-accent)];
+  @apply absolute z-[-1] size-[6px] rounded-[50%] bg-secondary-accent [box-shadow:0_0_12px_var(--secondary-accent)];
 }
 .marker-left {
-  @apply top-[44%] left-[7%] bg-accent-foreground shadow-[0_0_12px_var(--accent)];
+  @apply top-[44%] left-[7%] bg-accent-foreground [box-shadow:0_0_12px_var(--accent)];
 }
 .marker-right {
   @apply right-[20%] bottom-[10%];
 }
 .protocol-card {
-  @apply relative flex w-[min(91%,390px)] flex-row items-center gap-[13px] rounded-[14px] border border-border bg-[color:color-mix(in_srgb,var(--panel-mid)_93%,transparent)] p-[clamp(12px,1.5vw,22px)] shadow-[0_16px_35px_var(--shadow)];
+  @apply relative flex w-[min(91%,390px)] flex-row items-center gap-[13px] rounded-[14px] border border-border bg-[color:color-mix(in_srgb,var(--panel-mid)_93%,transparent)] p-[clamp(12px,1.5vw,22px)] [box-shadow:0_16px_35px_var(--shadow)];
 }
 .protocol-card strong,
 .protocol-card small {
@@ -296,10 +296,10 @@ kbd {
   @apply ml-auto text-accent-foreground;
 }
 .protocol-mcp {
-  @apply ml-[3%] justify-self-start rotate-[-5deg] border-[color:color-mix(in_srgb,var(--accent)_40%,var(--border))];
+  @apply ml-[3%] justify-self-start border-[color:color-mix(in_srgb,var(--accent)_40%,var(--border))] [transform:rotate(-5deg)];
 }
 .protocol-a2ui {
-  @apply mr-[1%] justify-self-end rotate-[4deg] border-[color:color-mix(in_srgb,var(--secondary-accent)_38%,var(--border))];
+  @apply mr-[1%] justify-self-end border-[color:color-mix(in_srgb,var(--secondary-accent)_38%,var(--border))] [transform:rotate(4deg)];
 }
 .protocol-a2ui .protocol-icon {
   @apply bg-[color:color-mix(in_srgb,var(--secondary-accent)_13%,var(--panel))] text-secondary-accent;
@@ -327,7 +327,7 @@ kbd {
   @apply gap-[15px];
 }
 .progress-caption {
-  @apply gap-1.5 text-xs whitespace-nowrap text-faint;
+  @apply gap-1.5 text-xs leading-normal whitespace-nowrap text-faint;
 }
 .current-page {
   @apply text-[21px] font-bold tracking-[-0.09em] text-foreground;
@@ -396,7 +396,7 @@ kbd {
   @apply min-w-0;
 }
 .point-card {
-  @apply h-full gap-0 overflow-visible rounded-none bg-transparent p-0 shadow-none;
+  @apply h-full gap-0 overflow-visible rounded-none bg-transparent p-0 [box-shadow:none];
 }
 .points-cards .point-card,
 .points-flow .point-card {
@@ -448,7 +448,7 @@ kbd {
 .code-panel,
 .lab-output,
 .retry-report {
-  @apply min-w-0 gap-0 overflow-hidden rounded-[12px] border border-border bg-code p-0 shadow-none;
+  @apply min-w-0 gap-0 overflow-hidden rounded-[12px] border border-border bg-code p-0 [box-shadow:none];
 }
 .panel-label {
   @apply flex items-center gap-2 border-b border-border px-3 py-[9px] text-[11px] leading-[1.45] text-muted-foreground;
@@ -599,7 +599,7 @@ kbd {
 }
 
 .deck-sheet[data-side] {
-  @apply w-[min(92vw,500px)] max-w-[500px] gap-0 border-border shadow-[0_16px_70px_var(--shadow)];
+  @apply w-[min(92vw,500px)] max-w-[500px] gap-0 border-border [box-shadow:0_16px_70px_var(--shadow)];
 }
 [data-slot='sheet-overlay'] {
   @apply bg-[#150f247a] backdrop-blur-[3px];
@@ -647,7 +647,7 @@ kbd {
   @apply max-w-none grid-rows-[minmax(0,1fr)] p-0;
 }
 .is-presenting .stage-scroll {
-  @apply rounded-none border-0 shadow-none;
+  @apply rounded-none border-0 [box-shadow:none];
 }
 .is-presenting .sidebar,
 .is-presenting .topbar,
