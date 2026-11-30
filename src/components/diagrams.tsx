@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js'
+import { useEffect, useState } from 'react'
+import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts'
 import { Card } from './ui/card'
 
 let diagramQueue: Promise<unknown> = Promise.resolve()
@@ -76,70 +76,63 @@ export function Diagram({ graph, label, light }: { graph: string; label: string;
 }
 
 const preference = [
-  ['专家网页', 1800.3],
-  ['生成式 UI', 1736.2],
-  ['生成式 Markdown', 1437.7],
-  ['搜索首条网页', 1352.2],
-  ['生成式纯文本', 1173.7],
-] as const
-
-Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip)
+  { name: '专家网页', score: 1800.3, darkFill: '#61759c', lightFill: '#6978aa' },
+  { name: '生成式 UI', score: 1736.2, darkFill: '#ab98ff', lightFill: '#6b53d8' },
+  { name: '生成式 Markdown', score: 1437.7, darkFill: '#64789f', lightFill: '#8a9ac5' },
+  { name: '搜索首条网页', score: 1352.2, darkFill: '#536589', lightFill: '#a5afd0' },
+  { name: '生成式纯文本', score: 1173.7, darkFill: '#455779', lightFill: '#b8c4dc' },
+]
 
 export function PaperChart({ light }: { light: boolean }) {
-  const canvas = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
-    if (!canvas.current) return
-    const chart = new Chart(canvas.current, {
-      type: 'bar',
-      data: {
-        labels: preference.map(([label]) => label),
-        datasets: [
-          {
-            data: preference.map(([, score]) => score),
-            backgroundColor: light
-              ? ['#6978aa', '#6b53d8', '#8a9ac5', '#a5afd0', '#b8c4dc']
-              : ['#61759c', '#ab98ff', '#64789f', '#536589', '#455779'],
-            borderRadius: 5,
-            barThickness: 19,
-          },
-        ],
-      },
-      options: {
-        indexAxis: 'y',
-        responsive: true,
-        maintainAspectRatio: false,
-        locale: 'zh-CN',
-        animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 450 },
-        scales: {
-          x: {
-            min: 0,
-            max: 2000,
-            ticks: { color: light ? '#53617b' : '#aebcdd', maxTicksLimit: 5 },
-            grid: { color: light ? '#dbe1ef' : '#31405d' },
-            border: { display: false },
-          },
-          y: {
-            ticks: { color: light ? '#26324b' : '#d7e1f8' },
-            grid: { display: false },
-            border: { display: false },
-          },
-        },
-        plugins: { tooltip: { callbacks: { label: (item) => 'Elo ' + item.parsed.x?.toFixed(1) } } },
-      },
-    })
-    return () => chart.destroy()
-  }, [light])
+  const data = preference.map(({ name, score, darkFill, lightFill }) => ({
+    name,
+    score,
+    fill: light ? lightFill : darkFill,
+  }))
 
   return (
     <div className="study-layout">
       <Card className="chart-panel">
         <div className="panel-label">LMArena · 用户偏好 Elo（表 1）</div>
-        <div className="chart-drawing">
-          <canvas
-            ref={canvas}
-            role="img"
-            aria-label={preference.map(([name, score]) => name + ' ' + score).join('，')}
-          ></canvas>
+        <div
+          className="chart-drawing"
+          role="img"
+          aria-label={data.map(({ name, score }) => name + ' ' + score).join('，')}
+        >
+          <BarChart
+            responsive
+            style={{ width: '100%', height: '100%' }}
+            layout="vertical"
+            data={data}
+            accessibilityLayer={false}
+            margin={{ top: 3, right: 16, bottom: 0, left: 0 }}
+          >
+            <CartesianGrid horizontal={false} stroke="var(--border)" />
+            <XAxis
+              type="number"
+              domain={[0, 2000]}
+              ticks={[0, 500, 1000, 1500, 2000]}
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: 'var(--muted)', fontSize: 12 }}
+            />
+            <YAxis
+              type="category"
+              dataKey="name"
+              width="auto"
+              interval={0}
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: 'var(--ink)', fontSize: 12 }}
+            />
+            <Tooltip
+              cursor={false}
+              contentStyle={{ background: 'var(--panel)', borderColor: 'var(--border)' }}
+              itemStyle={{ color: 'var(--ink)' }}
+              formatter={(value) => Number(value).toFixed(1)}
+            />
+            <Bar dataKey="score" name="Elo" barSize={19} radius={[0, 5, 5, 0]} animationDuration={450} />
+          </BarChart>
         </div>
       </Card>
       <div className="study-stats">

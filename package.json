@@ -19,7 +19,6 @@
     "@shikijs/engine-javascript": "^4.6.0",
     "@shikijs/langs": "^4.6.0",
     "@shikijs/themes": "^4.6.0",
-    "chart.js": "^4.6.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "~1.83.0",
@@ -27,6 +26,7 @@
     "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "recharts": "^3.11.3",
     "tailwind-merge": "^3.7.1"
   },
   "devDependencies": {
