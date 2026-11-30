@@ -1214,13 +1214,43 @@ kbd {
 }
 .deck-shell.is-presenting {
   grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
 }
 .is-presenting .workspace-grid {
   grid-template-columns: minmax(0, 1fr);
 }
+.is-presenting .presentation {
+  grid-template-rows: minmax(0, 1fr);
+  max-width: none;
+  padding: 0;
+}
+.is-presenting .stage-scroll {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
 .is-presenting .sidebar,
-.is-presenting .topbar {
+.is-presenting .topbar,
+.is-presenting .stage-meta,
+.is-presenting .deck-footer {
   display: none;
+}
+
+@media (hover: none) {
+  .is-presenting .deck-footer {
+    display: flex;
+    position: fixed;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    z-index: 2;
+    padding: 0;
+  }
+  .is-presenting .deck-footer :is(.progress-group, .key-hint) {
+    display: none;
+  }
+  .is-presenting .slide {
+    padding-bottom: calc(62px + env(safe-area-inset-bottom));
+  }
 }
 
 @media (max-width: 960px) {

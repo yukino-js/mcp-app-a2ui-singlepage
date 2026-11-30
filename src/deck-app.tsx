@@ -368,6 +368,16 @@ export function DeckApp() {
                   />
                 </div>
                 <div className="page-actions">
+                  {presenting && (
+                    <Button
+                      variant="outline"
+                      size="icon-lg"
+                      aria-label="退出全屏"
+                      onClick={() => void toggleFullscreen()}
+                    >
+                      <Icon name="minimize" size={19} />
+                    </Button>
+                  )}
                   <span className="key-hint">
                     <kbd>←</kbd>
                     <kbd>→</kbd> 键盘翻页
