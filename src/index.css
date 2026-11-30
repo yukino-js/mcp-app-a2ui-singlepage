@@ -1212,10 +1212,14 @@ kbd {
   gap: 7px 12px;
   flex-wrap: wrap;
 }
+.deck-shell.is-presenting {
+  grid-template-rows: minmax(0, 1fr);
+}
 .is-presenting .workspace-grid {
   grid-template-columns: minmax(0, 1fr);
 }
-.is-presenting .sidebar {
+.is-presenting .sidebar,
+.is-presenting .topbar {
   display: none;
 }
 

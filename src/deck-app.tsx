@@ -227,6 +227,11 @@ export function DeckApp() {
         event.shiftKey
       )
         return
+      if (event.key === 'Escape' && presenting) {
+        event.preventDefault()
+        void toggleFullscreen()
+        return
+      }
       const target = event.target
       if (
         target instanceof Element &&
@@ -254,8 +259,6 @@ export function DeckApp() {
       } else if (event.key.toLowerCase() === 'f') {
         event.preventDefault()
         void toggleFullscreen()
-      } else if (event.key === 'Escape' && presenting && !document.fullscreenElement) {
-        setPresenting(false)
       }
     }
     window.addEventListener('keydown', onKey)
