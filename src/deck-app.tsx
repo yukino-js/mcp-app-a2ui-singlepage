@@ -17,7 +17,7 @@ import { ScrollArea } from './components/ui/scroll-area'
 import { Separator } from './components/ui/separator'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './components/ui/sheet'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip'
-import { slides, toc } from './content'
+import { indexOfSlide, slides, toc } from './content'
 
 type Theme = 'light' | 'dark'
 type Panel = 'outline' | 'notes'
@@ -35,10 +35,7 @@ function initialTheme(): Theme {
 }
 
 function pageFromLocation() {
-  return Math.max(
-    0,
-    slides.findIndex(({ id }) => '#' + id === location.hash),
-  )
+  return Math.max(0, indexOfSlide(location.hash.slice(1)))
 }
 
 function Hint({ label, children }: { label: string; children: ReactElement }) {
@@ -59,6 +56,7 @@ function ToolbarButton({
   text = false,
   panel = false,
   className = '',
+  shortcut,
 }: {
   symbol: string
   label: string
@@ -66,6 +64,7 @@ function ToolbarButton({
   text?: boolean
   panel?: boolean
   className?: string
+  shortcut?: string
 }) {
   const button = (
     <Button
@@ -73,13 +72,18 @@ function ToolbarButton({
       size={text ? 'default' : 'icon'}
       className={`toolbar-button ${text ? 'toolbar-text' : ''} ${className}`}
       aria-label={label}
+      aria-keyshortcuts={shortcut}
       onClick={onClick}
     >
       <Icon name={symbol} size={18} />
       {text && <span>{label}</span>}
     </Button>
   )
-  return <Hint label={label}>{panel ? <SheetTrigger render={button} /> : button}</Hint>
+  return (
+    <Hint label={shortcut ? `${label}（${shortcut}）` : label}>
+      {panel ? <SheetTrigger render={button} /> : button}
+    </Hint>
+  )
 }
 
 function Outline({
@@ -101,12 +105,13 @@ function Outline({
           <section key={chapter.id} className={selected ? 'outline-group is-current' : 'outline-group'}>
             <Item
               className="chapter-link"
+              aria-current={chapter.slides.length === 1 && selected ? 'page' : undefined}
               render={<a href={`#${first.id}`} onClick={(event) => onNavigate(first.id, event)} />}
             >
               <Icon name={chapter.icon} size={17} />
               <span>{chapter.label}</span>
             </Item>
-            {(selected || expanded) && (
+            {chapter.slides.length > 1 && (selected || expanded) && (
               <div className="outline-slides">
                 {chapter.slides.map((slide) => (
                   <Item
@@ -135,20 +140,20 @@ export function DeckApp() {
   const [panelOpen, setPanelOpen] = useState(false)
   const pageRef = useRef(page)
   const stage = useRef<HTMLDivElement>(null)
+  const notesStage = useRef<HTMLDivElement>(null)
   const sidebar = useRef<HTMLElement>(null)
   const direction = useRef(1)
   const focusTitle = useRef(false)
   const panelNavigate = useRef(false)
   const slide = slides[page]
   const chapter = toc.find(({ id }) => id === slide.chapter)!
-  const chapterPage = chapter.slides.indexOf(slide) + 1
   const light = theme === 'light'
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', light ? '#eef0f7' : '#10111a')
+      ?.setAttribute('content', light ? '#eaf0f3' : '#101921')
   }, [theme, light])
 
   function toggleTheme() {
@@ -161,18 +166,18 @@ export function DeckApp() {
     }
   }
 
-  const go = useCallback((next: number, push = true) => {
+  const go = useCallback((next: number, { push = true, focus = true } = {}) => {
     const previous = pageRef.current
     if (next < 0 || next >= slides.length || next === previous) return
     direction.current = next > previous ? 1 : -1
-    focusTitle.current = true
+    focusTitle.current = focus
     pageRef.current = next
     setPage(next)
     if (push && location.hash !== '#' + slides[next].id) location.hash = slides[next].id
   }, [])
 
   useEffect(() => {
-    const onHash = () => go(pageFromLocation(), false)
+    const onHash = () => go(pageFromLocation(), { push: false })
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [go])
@@ -180,6 +185,7 @@ export function DeckApp() {
   useLayoutEffect(() => {
     if (!stage.current) return
     stage.current.scrollTop = 0
+    if (notesStage.current) notesStage.current.scrollTop = 0
     sidebar.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
     const article = stage.current.querySelector('.slide')
     if (!article) return
@@ -190,7 +196,7 @@ export function DeckApp() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const transition = animate(
       article,
-      { opacity: [0, 1], x: [direction.current * 13, 0] },
+      { opacity: [0.3, 1], x: [direction.current * 16, 0] },
       { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
     )
     return () => transition.stop()
@@ -218,16 +224,9 @@ export function DeckApp() {
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (
-        panelOpen ||
-        event.defaultPrevented ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey
-      )
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
         return
-      if (event.key === 'Escape' && presenting) {
+      if (event.key === 'Escape' && presenting && !panelOpen) {
         event.preventDefault()
         void toggleFullscreen()
         return
@@ -236,11 +235,21 @@ export function DeckApp() {
       if (
         target instanceof Element &&
         (target.closest(
-          'input, textarea, select, [role="textbox"], [role="tablist"], [role="toolbar"], [data-slot="toggle-group"], .code-scroll, .table-scroll',
+          'input, textarea, select, [role="textbox"], [role="tablist"], [role="toolbar"], [data-slot="toggle-group"], .code-scroll, .table-scroll, .lab-event',
         ) ||
           (target instanceof HTMLElement && target.isContentEditable))
       )
         return
+
+      if (event.key.toLowerCase() === 'n' && (!panelOpen || panel === 'notes')) {
+        event.preventDefault()
+        if (!event.repeat) {
+          setPanel('notes')
+          setPanelOpen(!panelOpen)
+        }
+        return
+      }
+      if (panelOpen) return
 
       const current = pageRef.current
       if (
@@ -263,7 +272,7 @@ export function DeckApp() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [go, panelOpen, presenting, toggleFullscreen])
+  }, [go, panel, panelOpen, presenting, toggleFullscreen])
 
   function followSlide(id: string, event: MouseEvent<HTMLAnchorElement>, inSheet = false) {
     if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || event.button !== 0) return
@@ -272,7 +281,7 @@ export function DeckApp() {
       panelNavigate.current = true
       setPanelOpen(false)
     }
-    go(slides.findIndex((item) => item.id === id))
+    go(indexOfSlide(id))
   }
 
   return (
@@ -299,6 +308,7 @@ export function DeckApp() {
               <ToolbarButton
                 symbol="file"
                 label="讲稿与来源"
+                shortcut="N"
                 text
                 panel
                 onClick={() => setPanel('notes')}
@@ -338,19 +348,24 @@ export function DeckApp() {
                       <Button
                         variant="outline"
                         size="xs"
-                        className="chapter-counter mono"
+                        className="chapter-counter"
                         aria-label="打开完整目录"
                         onClick={() => setPanel('outline')}
                       />
                     }
                   >
-                    {formatPage(chapterPage)} / {formatPage(chapter.slides.length)}
+                    目录
                     <Icon name="layout-grid" size={13} />
                   </SheetTrigger>
                 </Hint>
               </div>
               <ScrollArea className="stage-scroll" viewportProps={{ ref: stage, tabIndex: -1 }}>
-                <SlideView key={slide.id} slide={slide} light={light} onStart={() => go(1)} />
+                <SlideView
+                  key={slide.id}
+                  slide={slide}
+                  onStart={() => go(1)}
+                  onDemo={() => go(indexOfSlide('react-lab'))}
+                />
               </ScrollArea>
               <footer className="deck-footer">
                 <div className="progress-group">
@@ -369,14 +384,28 @@ export function DeckApp() {
                 </div>
                 <div className="page-actions">
                   {presenting && (
-                    <Button
-                      variant="outline"
-                      size="icon-lg"
-                      aria-label="退出全屏"
-                      onClick={() => void toggleFullscreen()}
-                    >
-                      <Icon name="minimize" size={19} />
-                    </Button>
+                    <>
+                      <SheetTrigger
+                        render={
+                          <Button
+                            variant="outline"
+                            size="icon-lg"
+                            aria-label="讲稿与来源"
+                            onClick={() => setPanel('notes')}
+                          />
+                        }
+                      >
+                        <Icon name="file" size={19} />
+                      </SheetTrigger>
+                      <Button
+                        variant="outline"
+                        size="icon-lg"
+                        aria-label="退出全屏"
+                        onClick={() => void toggleFullscreen()}
+                      >
+                        <Icon name="minimize" size={19} />
+                      </Button>
+                    </>
                   )}
                   <span className="key-hint">
                     <kbd>←</kbd>
@@ -418,28 +447,54 @@ export function DeckApp() {
           <SheetHeader className="deck-sheet-header">
             <SheetTitle>{panel === 'outline' ? '完整目录' : '讲稿与来源'}</SheetTitle>
           </SheetHeader>
-          <ScrollArea className="min-h-0 flex-1">
+          <ScrollArea className="min-h-0 flex-1" viewportProps={{ ref: notesStage }}>
             {panel === 'outline' ? (
               <div className="sheet-body">
                 <Outline page={page} expanded onNavigate={(id, event) => followSlide(id, event, true)} />
               </div>
             ) : (
               <div className="notes-content sheet-body">
-                <h3>{slide.title}</h3>
+                <h3 aria-live="polite">{slide.title}</h3>
                 <ul>
                   {slide.notes.map((note) => (
                     <li key={note}>{note}</li>
                   ))}
                 </ul>
-                <h4>本页出处</h4>
-                <div className="notes-sources">
-                  {slide.sources.map((id) => (
-                    <SourceLink key={id} id={id} />
-                  ))}
-                </div>
+                {slide.sources.length > 0 && (
+                  <>
+                    <h4>本页出处</h4>
+                    <div className="notes-sources">
+                      {slide.sources.map((id) => (
+                        <SourceLink key={id} id={id} />
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
             )}
           </ScrollArea>
+          {panel === 'notes' && (
+            <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-3">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page === 0}
+                onClick={() => go(page - 1, { focus: false })}
+              >
+                <Icon name="chevron-left" size={16} /> 上一页
+              </Button>
+              <span className="mono text-xs text-muted-foreground">
+                {page + 1} / {slides.length}
+              </span>
+              <Button
+                size="sm"
+                disabled={page === slides.length - 1}
+                onClick={() => go(page + 1, { focus: false })}
+              >
+                下一页 <Icon name="chevron-right" size={16} />
+              </Button>
+            </div>
+          )}
         </SheetContent>
       </Sheet>
     </TooltipProvider>

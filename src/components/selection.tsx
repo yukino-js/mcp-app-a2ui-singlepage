@@ -1,225 +1,68 @@
 import { useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import { Icon } from './icons'
-import { Button } from './ui/button'
 import { Card } from './ui/card'
-import { Progress } from './ui/progress'
-import { Separator } from './ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group'
 
-const todoTitles = ['核对上海→杭州行程单', '比对差旅住宿标准', '提交部门主管审批'] as const
-const tripDays = [
-  { days: '2', label: '2 天', total: 1160 },
-  { days: '4', label: '4 天', total: 1880 },
-  { days: '6', label: '6 天', total: 2600 },
-] as const
+const dayOptions = [
+  { days: '2', total: '1,160' },
+  { days: '4', total: '1,880' },
+  { days: '6', total: '2,600' },
+]
 
 export function FamiliarUiShowcase() {
-  const [answer, setAnswer] = useState('高铁二等座')
-  const [doneCount, setDoneCount] = useState(1)
   const [days, setDays] = useState('4')
-  const [placement, setPlacement] = useState<'inline' | 'pane'>('inline')
-
-  const selectedDay = tripDays.find((item) => item.days === days) ?? tripDays[1]
-  const overBudget = selectedDay.total - 2000
+  const reducedMotion = useReducedMotion()
+  const estimate = dayOptions.find((item) => item.days === days) ?? dayOptions[1]
 
   return (
-    <Tabs defaultValue="question" className="selection-layout" orientation="vertical">
-      <TabsList variant="line" className="scenario-list" aria-label="选择常见 Agent 交互">
-        <TabsTrigger value="question">
-          <span className="familiar-tab">
-            <Icon name="message" size={16} />
-            Agent 弹窗提问
-          </span>
-          <Icon name="chevron-right" size={16} />
-        </TabsTrigger>
-        <TabsTrigger value="todo">
-          <span className="familiar-tab">
-            <Icon name="todo" size={16} />
-            任务进度 TodoList
-          </span>
-          <Icon name="chevron-right" size={16} />
-        </TabsTrigger>
-        <TabsTrigger value="visualize">
-          <span className="familiar-tab">
-            <Icon name="sliders" size={16} />
-            ChatGPT Visualize
-          </span>
-          <Icon name="chevron-right" size={16} />
-        </TabsTrigger>
-        <TabsTrigger value="antigravity">
-          <span className="familiar-tab">
-            <Icon name="code" size={16} />
-            Antigravity Generative UI
-          </span>
-          <Icon name="chevron-right" size={16} />
-        </TabsTrigger>
+    <Tabs defaultValue="status" className="selection-layout" orientation="vertical">
+      <TabsList variant="line" className="scenario-list" aria-label="预设问题">
+        <TabsTrigger value="status">这张差旅单批了吗？</TabsTrigger>
+        <TabsTrigger value="budget">多住两天要多少钱？</TabsTrigger>
       </TabsList>
-
-      <TabsContent value="question" className="scenario-content">
-        <Card className="scenario-result familiar-card">
-          <div className="familiar-header">
-            <span className="familiar-badge">受控工具模板 · 宿主内置组件</span>
-            <span className="familiar-hosts">Claude Code · Cursor · Antigravity</span>
+      <TabsContent value="status" className="scenario-content">
+        <Card className="scenario-result">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="point-mark">
+              <Icon name="file" size={21} />
+            </div>
+            <h3>上海 → 杭州</h3>
           </div>
-          <div className="familiar-demo">
-            <p className="familiar-prompt">差旅去程偏好哪一档？</p>
-            <ToggleGroup
-              size="sm"
-              variant="outline"
-              spacing={1}
-              aria-label="差旅去程偏好"
-              value={[answer]}
-              onValueChange={([next]) => {
-                if (next) setAnswer(next)
-              }}
+          <p>审批状态：等待主管确认</p>
+        </Card>
+      </TabsContent>
+      <TabsContent value="budget" className="scenario-content">
+        <Card className="scenario-result">
+          <h3>差旅费用试算</h3>
+          <ToggleGroup
+            className="mt-1"
+            size="sm"
+            variant="outline"
+            spacing={0}
+            aria-label="出差天数"
+            value={[days]}
+            onValueChange={([next]) => {
+              if (next) setDays(next)
+            }}
+          >
+            {dayOptions.map((item) => (
+              <ToggleGroupItem key={item.days} value={item.days}>
+                {item.days} 天
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <div className="estimate-value mono" aria-live="polite">
+            <motion.span
+              key={estimate.days}
+              initial={reducedMotion ? false : { opacity: 0.3, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18 }}
             >
-              <ToggleGroupItem value="高铁二等座">高铁二等座</ToggleGroupItem>
-              <ToggleGroupItem value="晚班经济舱">晚班经济舱</ToggleGroupItem>
-              <ToggleGroupItem value="改线上参会">改线上参会</ToggleGroupItem>
-            </ToggleGroup>
-            <p className="familiar-status mono" aria-live="polite">
-              已回传工具结果："{answer}"
-            </p>
+              ¥{estimate.total}
+            </motion.span>
           </div>
-          <pre className="familiar-wire">{`ask_question({ questions: [{ question, options }] })`}</pre>
-          <p className="familiar-note">
-            模型只输出结构化参数，不参与布局与样式决策；弹层、快捷键与状态回传全部由宿主前端写死。
-          </p>
-        </Card>
-      </TabsContent>
-
-      <TabsContent value="todo" className="scenario-content">
-        <Card className="scenario-result familiar-card">
-          <div className="familiar-header">
-            <span className="familiar-badge">受控工具模板 · 宿主内置组件</span>
-            <span className="familiar-hosts">Coding Agent 步骤看板</span>
-          </div>
-          <div className="familiar-demo">
-            <div className="familiar-row">
-              <Progress
-                className="familiar-progress"
-                value={doneCount}
-                max={todoTitles.length}
-                aria-label="任务完成进度"
-              />
-              <Button
-                size="xs"
-                variant="outline"
-                onClick={() => setDoneCount(doneCount < todoTitles.length ? doneCount + 1 : 0)}
-              >
-                {doneCount < todoTitles.length ? '推进下一步' : '重置步骤'}
-              </Button>
-            </div>
-            <ul className="familiar-todos" aria-live="polite">
-              {todoTitles.map((title, index) => {
-                const state = index < doneCount ? 'done' : index === doneCount ? 'active' : 'pending'
-                return (
-                  <li key={title} data-state={state}>
-                    <Icon
-                      name={
-                        state === 'done'
-                          ? 'circle-check'
-                          : state === 'active'
-                            ? 'activity'
-                            : 'chevron-right'
-                      }
-                      size={14}
-                    />
-                    <span>{title}</span>
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-          <pre className="familiar-wire">{`update_steps({ steps: [{ title, status: "in_progress" }] })`}</pre>
-          <p className="familiar-note">
-            模型每轮推送状态枚举数组，宿主原地刷新固定列表；零代码执行风险，但无法按任务扩展新控件。
-          </p>
-        </Card>
-      </TabsContent>
-
-      <TabsContent value="visualize" className="scenario-content">
-        <Card className="scenario-result familiar-card">
-          <div className="familiar-header">
-            <span className="familiar-badge is-sandbox">实时生成网页 · 受限 iframe 沙箱</span>
-            <span className="familiar-hosts">ChatGPT @Visualize / 交互图解</span>
-          </div>
-          <div className="familiar-demo">
-            <div className="familiar-row">
-              <ToggleGroup
-                size="sm"
-                variant="outline"
-                spacing={0}
-                aria-label="出差天数"
-                value={[days]}
-                onValueChange={([next]) => {
-                  if (next) setDays(next)
-                }}
-              >
-                {tripDays.map((item) => (
-                  <ToggleGroupItem key={item.days} value={item.days}>
-                    {item.label}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-              <span
-                className="familiar-status mono"
-                data-over={overBudget > 0 || undefined}
-                aria-live="polite"
-              >
-                ¥{selectedDay.total}{' '}
-                {overBudget > 0 ? `（超标 ¥${overBudget}）` : '（标准上限 ¥2,000 内）'}
-              </span>
-            </div>
-            <Progress
-              value={Math.min(selectedDay.total, 2800)}
-              max={2800}
-              aria-label="差旅预算试算占比"
-            />
-          </div>
-          <pre className="familiar-wire">{`<iframe sandbox="allow-scripts"> <!-- 模型当场生成 HTML / SVG / JS --> </iframe>`}</pre>
-          <p className="familiar-note">
-            模型按上下文现写完整网页与滑块试算脚本，宿主挂载在禁止顶层导航与凭据读取的隔离沙箱中运行。
-          </p>
-        </Card>
-      </TabsContent>
-
-      <TabsContent value="antigravity" className="scenario-content">
-        <Card className="scenario-result familiar-card">
-          <div className="familiar-header">
-            <span className="familiar-badge is-sandbox">实时生成网页 · 受限 iframe 沙箱</span>
-            <span className="familiar-hosts">Antigravity &lt;agent-embed&gt; / Artifact</span>
-          </div>
-          <div className="familiar-demo">
-            <ToggleGroup
-              size="sm"
-              variant="outline"
-              spacing={0}
-              aria-label="挂载方式"
-              value={[placement]}
-              onValueChange={([next]) => {
-                if (next === 'inline' || next === 'pane') setPlacement(next)
-              }}
-            >
-              <ToggleGroupItem value="inline">对话内联 (&lt;=450px)</ToggleGroupItem>
-              <ToggleGroupItem value="pane">侧栏独立 Artifact</ToggleGroupItem>
-            </ToggleGroup>
-            <div className="familiar-tokens" aria-live="polite">
-              <span className="token-swatch is-primary">--primary</span>
-              <span className="token-swatch is-cyan">--cyan</span>
-              <span className="familiar-token-desc">
-                {placement === 'inline'
-                  ? '透明背景直融对话列，超 800px 视口裁剪'
-                  : '侧栏全高面板展示多页签看板与宽表'}
-              </span>
-            </div>
-          </div>
-          <pre className="familiar-wire">{`<agent-embed src="file:///.../budget-widget.html"></agent-embed>`}</pre>
-          <p className="familiar-note">
-            模型写出自包含 HTML 文件；沙箱 CSP 默认拦截外链 CDN，宿主注入语义 CSS 变量与 themechange
-            事件对齐主题。
-          </p>
         </Card>
       </TabsContent>
     </Tabs>
@@ -228,60 +71,59 @@ export function FamiliarUiShowcase() {
 
 const scenarios = [
   {
-    label: '向第三方聊天客户端分发路线地图',
+    id: 'map',
+    label: '把现成地图放进第三方聊天',
     outcome: 'MCP Apps',
-    detail:
-      '地图涉及拖拽、缩放与多图层联动，且已有成熟 Web 实现。将自包含 View 随 MCP 工具发布，经 Host 桥接查询接口。',
-    check: '逐一核验目标宿主的扩展支持度、resourceDomains CSP 白名单、容器尺寸与纯文本兜底。',
-    symbol: 'box',
+    detail: '地图已经有网页实现。把网页和查路线的工具关联起来，由支持 MCP Apps 的聊天客户端打开。',
+    check: '验证容器尺寸、权限和网络策略。工具同时提供可读的文字结果。',
+    symbol: 'map',
   },
   {
-    label: '自有 Web 与移动端共用的报销补全表单',
+    id: 'expense',
+    label: '按缺项给报销单补字段',
     outcome: 'A2UI',
-    detail:
-      'Agent 按当前缺失票据字段动态编排输入控件，Web 与移动端消费同一套 JSON 契约，各自用原生组件保证统一视觉与无障碍体验。',
-    check: '锁定两端 Catalog 组件覆盖率、协议版本协商及弱网断流后的状态恢复。',
+    detail: '智能体决定这张单据要补哪些字段。Web 和移动端用各自的组件显示同一份布局描述。',
+    check: '确认各端都有对应组件，并设计生成失败时的回退。',
     symbol: 'layers',
   },
   {
-    label: '规则长期固定的最终放款与支付确认',
-    outcome: '确定性宿主原生界面',
-    detail:
-      '核对字段、风控校验和撤销语义长期稳定。直接由前端团队维护确定性组件，Agent 仅负责准备待核对的结构化单据数据。',
-    check: '在可信原生视图中醒目展示收款方、金额与风险提示，服务端独立完成验签与幂等扣款。',
+    id: 'payment',
+    label: '核对收款方和金额后付款',
+    outcome: '固定界面',
+    detail: '前端固定展示必须核对的信息。智能体可以准备单据，业务服务负责验证和执行扣款。',
+    check: '服务端校验授权，并防止重复提交触发重复扣款。',
     symbol: 'shield',
   },
   {
-    label: '差旅审批工作台内嵌交互式航线图',
-    outcome: 'A2UI + MCP Apps 组合',
-    detail:
-      '外围审批流、预算调整与状态反馈用 A2UI 驱动宿主组件库；局部复杂航线地图放入隔离的 MCP App 容器，后端服务统一收敛单据状态。',
-    check: '划清两类容器的状态归属与权限边界，端到端联调两条上行通道与超时兜底。',
+    id: 'travel',
+    label: '差旅审批表单里嵌入路线地图',
+    outcome: 'A2UI + MCP Apps',
+    detail: '用 A2UI 组合审批字段，让支持 MCP Apps 的容器打开复杂地图。',
+    check: '约定审批状态由谁维护，以及地图不可用时如何查看路线。',
     symbol: 'workflow',
   },
 ]
 
 export function ScenarioSelector() {
   return (
-    <Tabs defaultValue={scenarios[0].label} className="selection-layout" orientation="vertical">
+    <Tabs defaultValue="map" className="selection-layout" orientation="vertical">
       <TabsList variant="line" className="scenario-list" aria-label="选择业务场景">
-        {scenarios.map(({ label }) => (
-          <TabsTrigger value={label} key={label}>
+        {scenarios.map(({ id, label }) => (
+          <TabsTrigger value={id} key={id}>
             <span>{label}</span>
             <Icon name="chevron-right" size={16} />
           </TabsTrigger>
         ))}
       </TabsList>
-      {scenarios.map(({ label, outcome, detail, check, symbol }) => (
-        <TabsContent value={label} key={label} className="scenario-content">
+      {scenarios.map(({ id, outcome, detail, check, symbol }) => (
+        <TabsContent value={id} key={id} className="scenario-content">
           <Card className="scenario-result">
             <div className="point-mark">
               <Icon name={symbol} size={23} />
             </div>
             <h3>{outcome}</h3>
             <p>{detail}</p>
-            <Separator className="scenario-separator" />
-            <p className="scenario-check">
+            <p className="scenario-check mt-2 border-t border-border pt-2">
               <Icon name="circle-check" size={17} />
               <span>{check}</span>
             </p>

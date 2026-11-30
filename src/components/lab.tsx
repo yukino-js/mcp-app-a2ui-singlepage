@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import { A2uiSurface, type ReactCatalogComponent } from '@a2ui/react'
-import { MessageProcessor, type SurfaceModel } from '@a2ui/web_core'
+import { MessageProcessor, type RendererErrorMessage, type SurfaceModel } from '@a2ui/web_core'
 import { travelCatalog } from './a2ui-catalog'
 import { CodeBlock } from './code-block'
 import { Icon } from './icons'
@@ -48,10 +49,10 @@ const layout = {
   },
 }
 const frames = [
-  { label: '创建 Surface', message: create },
-  { label: '安装组件图', message: layout },
+  { label: '创建区域', message: create },
+  { label: '摆放组件', message: layout },
   {
-    label: '写入初始数据',
+    label: '写入初始预算',
     message: {
       version,
       updateDataModel: {
@@ -62,7 +63,7 @@ const frames = [
     },
   },
   {
-    label: '只更新状态',
+    label: '只更新行程',
     message: {
       version,
       updateDataModel: {
@@ -72,6 +73,10 @@ const frames = [
       },
     },
   },
+  {
+    label: '移除卡片',
+    message: { version, deleteSurface: { surfaceId } },
+  },
 ]
 
 const stringify = (value: unknown) => JSON.stringify(value, null, 2)
@@ -79,13 +84,21 @@ const stringify = (value: unknown) => JSON.stringify(value, null, 2)
 function createTravelProcessor(onAction: (action: string) => void) {
   return new MessageProcessor<ReactCatalogComponent>([travelCatalog], undefined, {
     unifiedOutbound: true,
-    outboundListener: (message) => onAction(stringify(message)),
+    outboundListener: (message) => {
+      if ('action' in message) {
+        const { name, context, ...metadata } = message.action
+        onAction(stringify({ ...message, action: { name, context, ...metadata } }))
+      } else {
+        onAction(stringify(message))
+      }
+    },
   })
 }
 
 export function A2uiLab() {
   const [step, setStep] = useState(0)
   const [action, setAction] = useState('')
+  const reducedMotion = useReducedMotion()
   const [failure, setFailure] = useState('')
   const [surface, setSurface] = useState<SurfaceModel<ReactCatalogComponent>>()
   const processor = useRef<MessageProcessor<ReactCatalogComponent> | null>(null)
@@ -125,7 +138,7 @@ export function A2uiLab() {
         <div className="widget-controls">
           <Button size="sm" disabled={!current} onClick={send}>
             <Icon name="send" size={15} />
-            {current ? current.label : '已投递全部消息'}
+            {current ? current.label : '已发送全部消息'}
           </Button>
           <Button variant="outline" size="sm" onClick={reset}>
             <Icon name="reset" size={15} />
@@ -135,21 +148,25 @@ export function A2uiLab() {
         <CodeBlock
           className="lab-code"
           code={stringify(displayed.message)}
-          label={current ? '待发送消息' : '最后一条消息'}
+          label={current ? `待发送消息（${step + 1}/${frames.length}）` : '最后一条消息'}
         />
       </div>
       <Card className="lab-output">
         <div className="panel-label">
-          <Icon name="panels" size={15} />
-          React Surface{' '}
-          <span className="ml-auto mono">
-            {step} / {frames.length}
-          </span>
+          <Icon name="panels" size={15} /> React 界面
         </div>
-        <div className="a2ui-mount">{surface && <A2uiSurface surface={surface} />}</div>
-        {step < 2 && (
+        {surface && step >= 2 ? (
+          <motion.div
+            className="a2ui-mount"
+            initial={reducedMotion ? false : { opacity: 0.4, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <A2uiSurface surface={surface} />
+          </motion.div>
+        ) : (
           <p className="lab-placeholder" role="status">
-            {step === 0 ? '等待创建 Surface' : 'Surface 已创建，等待 root 组件图'}
+            {step === 0 ? '等待创建区域' : step === 1 ? '区域已创建，等待组件' : '卡片已移除'}
           </p>
         )}
         {failure && (
@@ -159,11 +176,10 @@ export function A2uiLab() {
         )}
         <div className="lab-outbound">
           <div className="panel-label">
-            <Icon name="arrow-up-right" size={14} />
-            Renderer → Agent
+            <Icon name="arrow-up-right" size={14} /> 发给智能体的消息
           </div>
-          <pre className="lab-event" aria-live="polite">
-            {action || '暂无上行消息'}
+          <pre className="lab-event" aria-live="polite" tabIndex={action ? 0 : undefined}>
+            {action || '点确认后在这里查看 action。'}
           </pre>
         </div>
       </Card>
@@ -181,6 +197,9 @@ const fixedFrame = {
 }
 
 type RetryMode = 'batch' | 'stream'
+type RetryResult =
+  | { state: 'ready' | 'fixed' }
+  | { state: 'error'; error: RendererErrorMessage['error'] }
 
 function retryProcessor() {
   return new MessageProcessor([travelCatalog], undefined, { reportErrorsOnly: true })
@@ -188,8 +207,8 @@ function retryProcessor() {
 
 export function RetryLab() {
   const [mode, setMode] = useState<RetryMode>('batch')
-  const [state, setState] = useState<'ready' | 'error' | 'fixed'>('ready')
-  const [report, setReport] = useState('')
+  const [result, setResult] = useState<RetryResult>({ state: 'ready' })
+  const { state } = result
   const streamProcessor = useRef<ReturnType<typeof retryProcessor> | null>(null)
   useEffect(() => () => streamProcessor.current?.dispose(), [])
 
@@ -197,8 +216,7 @@ export function RetryLab() {
     streamProcessor.current?.dispose()
     streamProcessor.current = null
     setMode(nextMode)
-    setState('ready')
-    setReport('')
+    setResult({ state: 'ready' })
   }
 
   function runFrame(frame: typeof invalidFrame | typeof fixedFrame) {
@@ -209,14 +227,8 @@ export function RetryLab() {
     const processor = streamProcessor.current ?? retryProcessor()
     const errors = processor.processMessagesWithErrors(streamProcessor.current ? frame : [create, frame])
     if (!streamProcessor.current) processor.dispose()
-    setReport(
-      errors.length
-        ? stringify(errors[0])
-        : mode === 'batch'
-          ? '批次校验通过 · 一次性提交完整消息组'
-          : '增量校验通过 · 在已创建的 Surface "travel" 上完成补发',
-    )
-    setState(errors.length ? 'error' : 'fixed')
+    const error = errors[0]?.error
+    setResult(error ? { state: 'error', error } : { state: 'fixed' })
   }
 
   const activeFrame = state === 'fixed' ? fixedFrame : invalidFrame
@@ -224,11 +236,11 @@ export function RetryLab() {
   const codeLabel =
     mode === 'batch'
       ? state === 'fixed'
-        ? '重发候选批次（2 条消息）'
-        : '待校验批次（2 条消息）'
+        ? '已验证的完整批次'
+        : '待校验的完整批次'
       : state === 'fixed'
-        ? '补发修正帧（仅增量消息）'
-        : '待投递增量帧（createSurface 已生效）'
+        ? '补发的修正消息'
+        : '待校验的组件更新'
 
   return (
     <div className="retry-layout">
@@ -244,7 +256,7 @@ export function RetryLab() {
           }}
         >
           <ToggleGroupItem value="batch">完整批次</ToggleGroupItem>
-          <ToggleGroupItem value="stream">渐进投递</ToggleGroupItem>
+          <ToggleGroupItem value="stream">逐条发送</ToggleGroupItem>
         </ToggleGroup>
         <Button
           size="sm"
@@ -256,7 +268,7 @@ export function RetryLab() {
                 : reset()
           }
         >
-          {state === 'ready' ? '校验错误消息' : state === 'error' ? '应用修正并重试' : '重新实验'}
+          {state === 'ready' ? '校验错误消息' : state === 'error' ? '把数字改成文字并重试' : '重新开始'}
         </Button>
       </div>
       <div className="retry-panes">
@@ -268,13 +280,26 @@ export function RetryLab() {
           </div>
           <p>
             {mode === 'batch'
-              ? '批次模式：任一消息失败即丢弃整组候选状态，修正后重新校验完整批次。'
-              : '流式模式：保留已落地的 Surface 状态，仅针对失败帧补发增量修正。'}
+              ? '先在临时区域检查整组消息。修正后，重新验证整组。'
+              : '创建区域已成功。修正后，只补发那条组件更新。'}
           </p>
-          {report && (
-            <pre className="lab-event" data-result={state}>
-              {report}
-            </pre>
+          {result.state === 'error' && (
+            <div className="retry-diagnostic text-sm" data-result="error">
+              <code>{result.error.code}</code>
+              {'path' in result.error && <code>{result.error.path}</code>}
+              <p>
+                {result.error.code === 'VALIDATION_FAILED' && result.error.path === '/components/0/text'
+                  ? 'Text 的 text 属性收到了数字 680。这里可以用文字或数据绑定。'
+                  : result.error.message}
+              </p>
+            </div>
+          )}
+          {result.state === 'fixed' && (
+            <p data-result="fixed">
+              {mode === 'batch'
+                ? '校验通过。完整批次可以发布。'
+                : '校验通过。新组件已写入之前创建的区域。'}
+            </p>
           )}
         </Card>
       </div>

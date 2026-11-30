@@ -3,377 +3,149 @@ import { chapterSlides } from './types'
 export const a2ui = chapterSlides('a2ui', [
   {
     id: 'a2ui-architecture',
-    title: 'A2UI 的协议、Core 与渲染器',
-    nav: '分层架构',
+    title: 'A2UI 用 JSON 描述界面',
+    summary: '以一张差旅审批卡片为例。前端准备组件，智能体按这次任务选用和排列它们。',
     visual: {
-      kind: 'diagram',
-      label: '生成、解析与跨端渲染管线',
-      graph: `flowchart LR
-      L["LLM / 确定性业务代码"] --> A["Agent SDK"]
-      A -->|"有序 JSON 消息"| C["Core SDK"]
-      C --> R["React / Angular / 原生渲染器"]
-      R -.->|"action / RPC / error"| A`,
+      kind: 'flow',
       items: [
-        ['Agent SDK', '负责能力协商、Catalog 提示词拼装、推理格式编译与下发前状态化校验。'],
+        ['前端给出可用组件', 'Catalog 就是组件清单，也说明每种组件可以接收哪些属性。'],
+        ['智能体写出布局和数据', '用 JSON 描述标题、预算输入框和确认按钮，再给出初始预算。'],
         [
-          'Core + Renderer',
-          '由 MessageProcessor 管理 SurfaceModel 与响应式绑定，再映射为各端原生组件。',
+          '渲染器画出界面',
+          '按名字找到本地组件，把它们组成一块可操作的区域。A2UI 把这块区域称为 Surface。',
         ],
       ],
     },
-    takeaway: '以 A2UI v1.0 为基线：协议本身与传输层解耦，仅要求底层通道按序可靠投递 JSON 消息。',
     notes: [
-      '线协议（Wire Format）与模型推理格式解耦：模型既可直接生成标准 JSON，也可输出更省 Token 的 Express 语法，由 Agent SDK 编译后再发出。',
-      '传输层可灵活选用 AG-UI、A2A 扩展、MCP 资源/工具载荷，或自建的 SSE / WebSocket 通道。',
+      '用「前端提供一套组件，智能体决定这次如何组合」过渡。熟悉表单 Schema 的人可以借这个经验理解组件清单，其他人只需认出输入框和按钮。',
+      '熟悉 Formily 的同学可以从「JSON Schema 选组件 + 前端提供实现」建立直觉。A2UI 进一步规定了界面区域的创建、增量消息和交互回传，两者的 schema 并不兼容。',
+      '这里统一使用 v1.0 消息。传输由应用选择，需满足有序分帧，并提供交互所需的回程与元数据通道。',
     ],
-    sources: ['v1', 'agents', 'transport', 'renderers'],
+    sources: ['a2ui', 'v1', 'catalogs'],
   },
   {
     id: 'a2ui-messages',
-    title: 'Surface 的四类基础消息',
-    nav: '四类基础消息',
-    summary: '每个 Surface 拥有独立的组件邻接表与数据模型；v1.0 信封由 version 与唯一消息键构成。',
+    title: '一张卡片怎样出现、更新和移除？',
     visual: {
-      kind: 'table',
-      headers: ['Agent → Renderer', '状态演进', '工程约束'],
-      rows: [
-        [
-          'createSurface',
-          '创建独立渲染容器；v1.0 支持内联初始 components 与 dataModel。',
-          'surfaceId 全局唯一；同时内联时先写入 dataModel，组件树从 id="root" 起步。',
-        ],
-        [
-          'updateComponents',
-          '按组件 ID 批量新增或整项替换组件定义。',
-          '采用扁平邻接表而非深层嵌套树，父子关系通过 ID 引用表达。',
-        ],
-        [
-          'updateDataModel',
-          '按 JSON Pointer 独立更新一处或多处业务数据。',
-          '省略 path 或设为 "/" 表示替换根对象；在 v1.0 中删除字段需显式传 value: null。',
-        ],
-        [
-          'deleteSurface',
-          '销毁指定 Surface，清空组件图与局部数据。',
-          '渲染器同步释放信号订阅，Core 自动取消该 Surface 下未决的 RPC 请求。',
-        ],
+      kind: 'flow',
+      items: [
+        ['创建区域', 'createSurface · 选好组件清单，用 surfaceId 给区域命名。'],
+        ['摆放组件', 'updateComponents · 按 ID 连接组件。例如 root 下面放预算框和按钮。'],
+        ['写入数据', 'updateDataModel · 给预算赋值，或只改这张卡片的状态。'],
+        ['移除区域', 'deleteSurface · 用同一个 surfaceId 关闭卡片。'],
       ],
     },
     notes: [
-      '结构与数据分离带来的直接收益：后端工具查出最新票价或审批状态后，只需推送一条轻量 updateDataModel，无需让大模型重新输出整棵 UI 树。',
-      '向已存在的 surfaceId 重复发送 createSurface，或向未创建的 surfaceId 发送更新，均会触发协议错误；流式过程中子组件晚到则作为临时占位平滑处理。',
+      '四个英文消息名留给接入时查阅。台上指着前三步问：输入框已经画出来时，预算数据是否一定也到了？下一页当场验证。',
+      '组件定义是扁平列表，父组件用 ID 引用子组件，根组件 ID 是 root。v1.0 也可以在 createSurface 里内联初始组件和数据，演示拆开投递以观察每步变化。',
+      '协议消息带 version，每条只承载一个操作。更新已有组件时，v1.0 允许省略组件类型来表达属性更新，具体合并行为以规范与目标 SDK 为准。',
     ],
     sources: ['v1', 'messages', 'processor'],
   },
   {
-    id: 'a2ui-example',
-    title: '结构定义与业务数据解耦更新',
-    nav: 'Wire 消息示例',
-    visual: {
-      kind: 'code',
-      label: 'A2UI v1.0 · 三条顺序消息',
-      language: 'json',
-      code: `{"version":"1.0","createSurface":{
-  "surfaceId":"travel","catalogId":"https://app.example/catalogs/travel.json"
-}}
-{"version":"1.0","updateComponents":{
-  "surfaceId":"travel","components":[
-    {"id":"root","component":"Column","children":["title"]},
-    {"id":"title","component":"Text","text":{"@path":"/title"}}
-  ]
-}}
-{"version":"1.0","updateDataModel":{
-  "surfaceId":"travel","path":"/title","value":"上海→杭州差旅 · 待审批"
-}}`,
-      items: [
-        ['扁平邻接表', 'root 通过 children 数组引用 title，便于流式逐个追加组件。'],
-        ['响应式路径', 'Text 通过 @path 订阅 /title，组件与数据谁先到达都能自动收敛。'],
-        ['局部刷新', '状态变更只发 updateDataModel，不触碰已有组件布局与用户输入。'],
-      ],
-    },
+    id: 'react-lab',
+    title: '动手演示：从空白到差旅审批卡片',
+    nav: '动手演示',
+    summary: '先按顺序发送前三条消息，再改预算并点确认。最后只更新行程，看看刚填的预算是否保留。',
+    visual: { kind: 'lab' },
     notes: [
-      '以上按 JSON Lines 逐条展示便于阅读；在前端代码中既可逐帧调 processMessages，也可一次性传入消息数组。',
-      '生产环境推荐用自有域名 URI 命名 catalogId；后文 React 交互实验直接使用官方 Basic Catalog ID。',
+      '发完「摆放组件」先停一下，请大家找空白的预算框。发初始数据后把 680 改成 920，停在此处让观众看到预览同步刷新。',
+      '点「确认并发送」，指给大家看右侧 context.budget 是 920。接着发「只更新行程」，请观众指出哪一项变了。结束时可以发「移除卡片」演示区域卸载。',
+      '沿用首个提交里的差旅示例。消息由本页预设，交给真实的 MessageProcessor 和 A2uiSurface。按钮事件由 SDK 产生后在本页显示，也可发送 deleteSurface 观察卸载。',
+      '演示的 Text、Column、TextField 和 Button 使用本项目的 React 组件实现，使用已有的 web_core 补丁获得基础组件的 API。',
     ],
-    sources: ['messages', 'data', 'v1'],
-  },
-  {
-    id: 'a2ui-catalog',
-    title: 'Catalog 约束可用组件与函数边界',
-    nav: 'Catalog 契约',
-    summary: 'Agent 与渲染器通过协议版本和 Catalog ID 对齐能力白名单。',
-    visual: {
-      kind: 'cards',
-      items: [
-        [
-          '协议信封 Schema',
-          '校验 version、消息键与公共原语（DynamicString、ComponentId、ChildList 等）。',
-          'braces',
-        ],
-        [
-          '组件与函数定义',
-          '声明每个组件的属性类型、allowedParents / allowedChildren 层级约束、可用函数及少样本提示。',
-          'list-tree',
-        ],
-        [
-          '宿主侧原生映射',
-          '将抽象组件映射到各端设计系统实现，收口外链跳转、Markdown 净化与函数调用权限。',
-          'shield',
-        ],
-      ],
-    },
-    notes: [
-      '团队通常从官方 Basic Catalog 起步（用 catalog.derive 裁剪所需组件），再补充 ExpenseBreakdown、ApprovalTimeline 等领域组件。',
-      'v1.0 支持省略 Surface 级默认目录、改为在单个组件上标注 @catalogId 混用多套目录；跨端落地时需确保各端渲染器均已注册对应实现。',
-    ],
-    sources: ['catalogs', 'v1', 'renderers'],
+    sources: ['react', 'processor', 'v1'],
   },
   {
     id: 'a2ui-pointer',
-    title: 'JSON Pointer 绑定与列表作用域',
-    nav: '数据绑定与作用域',
+    title: '同一笔预算，输入框和预览一起变',
+    summary: 'JSON Pointer 是数据的地址。把两个组件都指向 /budget，它们就会读取同一个值。',
     visual: {
       kind: 'code',
-      label: 'A2UI v1.0 · 绝对路径、列表模板与相对路径',
-      language: 'typescript',
-      code: `// Surface 数据模型
-{"expenses":[{"name":"高铁票","amount":680}]}
-
-// 绝对路径（以 / 开头，遵循 RFC 6901 转义）
-{"@path":"/expenses/0/amount"}         // 680
-{"@path":"/price~1USD"}                // 读取键名 "price/USD"
-
-// List 动态模板 children（注意模板自身字段名为 path）
-{"path":"/expenses","componentId":"expenseRow"}
-
-// 模板子组件内自动绑定当前条目作用域
-{"@path":"name"}                        // "高铁票"
-{"@call":"@index"}                      // 当前索引 0（支持 offset）`,
+      label: 'v1.0 · 组件定义片段',
+      code: `[
+  {
+    "id": "budget",
+    "component": "TextField",
+    "label": "预算（元）",
+    "value": { "@path": "/budget" }
+  },
+  {
+    "id": "preview",
+    "component": "Text",
+    "text": { "@path": "/budget" }
+  }
+]`,
       items: [
-        ['绝对寻址', '以 / 开头从 Surface 根对象查找；~1 转义 /，~0 转义 ~。'],
-        ['列表作用域', '动态模板为每个数组元素派独立 basePath，不带前导 / 的相对路径在当前项内解析。'],
-        ['按需回传', '输入框编辑实时写回本地路径，点击提交时再由 action.context 提取所需字段。'],
+        ['读出当前值', '如果数据是 { "budget": "680" }，两个组件都会读到 680。', 'eye'],
+        ['输入会写回地址', '把输入框改成 900，渲染器将新值写入 /budget，预览随之刷新。', 'pencil'],
+        [
+          '列表里也能绑定',
+          '例如 /trips/0/budget 表示第一条行程的预算。列表模板可用相对路径 budget 读取当前项。',
+          'list-tree',
+        ],
       ],
     },
     notes: [
-      '有两个极易踩坑的细节：① 标准 RFC 6901 中 "/" 代表空字符串键 ""，而 A2UI 的 updateDataModel 约定省略 path 或传 "/" 均代表替换整个根对象；② v1.0 动态绑定写 {"@path": "..."}，但 ChildList 列表模板对象固定写 {"path": "/expenses", "componentId": "..."}。',
-      '若开启 createSurface.sendDataModel: true，渲染器会在每次消息元数据中附带全量数据快照；表单场景更推荐用 action.context 显式回传必要字段。',
+      'v1.0 动态属性写作 {"@path": "..."}，旧的 v0.9.1 消息用 {"path": "..."}。RFC 6901 的 ~0、~1 分别转义 ~ 和 /。演示的预览用 formatString 在同一地址的值外加上文字和货币符号。',
+      'SDK 在本地写入数据模型。需要回传时，可在 action 的 context 引用路径，或由传输层按 sendDataModel 设置携带相应模型快照。',
     ],
-    sources: ['data', 'pointer', 'v1'],
+    sources: ['data', 'pointer', 'binder'],
   },
   {
     id: 'a2ui-events',
-    title: '事件、双向函数 RPC 与错误反馈',
-    nav: '事件与双向 RPC',
+    title: '输入、点击和调用函数，各走哪条路？',
     visual: {
       kind: 'table',
-      headers: ['交互机制', '协议流向与行为', '差旅审批示例'],
+      headers: ['发生了什么', '消息 / 写法', '谁来处理'],
       rows: [
+        ['修改预算', '本地绑定写入', '渲染器改 /budget，预览跟着刷新。'],
+        ['点确认', 'action.event → action', '渲染器取当前预算，连同按钮 ID 一起发给智能体。'],
+        ['预算预览加上 ¥', '@call: formatString', '渲染器执行已登记的本地函数。'],
         [
-          'action.event',
-          'Renderer → Agent：解析 context 绑定值（可选附带 userMessage），推进下一轮对话。',
-          '提交审批单，触发后续流程提示。',
+          '跨端调用函数并等待结果',
+          'callAgentFunction / callRendererFunction',
+          '发起方用对应 response 接收结果。',
         ],
-        [
-          'action.functionCall',
-          '本地同步执行已注册函数，或转为 callAgentFunction 发起远端调用。',
-          '打开白名单差旅制度链接或执行本地金额换算。',
-        ],
-        [
-          'callRendererFunction',
-          'Agent → Renderer 请求，执行完毕返回 rendererFunctionResponse。',
-          '读取受策略允许的客户端状态或触发本地能力。',
-        ],
-        [
-          'callAgentFunction',
-          'Renderer → Agent 请求，执行完毕返回 agentFunctionResponse（默认 30s 超时）。',
-          '输入城市后异步查询差旅补贴标准，无需重刷对话。',
-        ],
-        [
-          'error',
-          'Renderer → Agent：上报校验、层级违规或运行时异常，附精确错误路径。',
-          '返回 VALIDATION_FAILED 与 /components/0/text 供自愈修复。',
-        ],
+        ['收到无效消息', 'error', '渲染器可反馈错误类型和位置。'],
       ],
     },
     notes: [
-      '用户在 TextField 中每次敲击键盘只更新前端本地 DataModel，不会产生网络风暴；直到触发按钮 action 或远端函数时才集中解析并发出。',
-      '函数定义支持 requiresUserActivation（强制用户手势激活）与 allowedCallers（如 rendererOnly / agentOnly），在客户端执行边界拦截越权调用。',
+      '先讲前三行。用刚刚的 920 区分三件事：键入时只改本地值，预览加 ¥ 在浏览器完成，点击按钮才产生发给智能体的消息。',
+      '客户端出站 action 包含 surfaceId、sourceComponentId、name、timestamp 和解析后的 context。配置 unifiedOutbound 时，SDK 通过同一个 outboundListener 交出这些消息，由应用接上实际传输。',
+      'v1.0 提供 rendererFunctionResponse 与 agentFunctionResponse，分别与对应 call 配对。跨端函数需满足 Catalog 配置的调用者约束与适用的用户触发条件。',
+      '提交动作的权限、金额和幂等性都在业务服务端重新验证。前端能够触发已声明动作只代表协议链路有效。',
     ],
-    sources: ['actions', 'messages', 'v1', 'v09'],
-  },
-  {
-    id: 'a2ui-action-wire',
-    title: '一次点击触发的 Action 信封',
-    nav: 'Action 信封',
-    summary: '渲染器在触发瞬间求值所有动态绑定，将解析后的字面量写入 context 发往 Agent。',
-    visual: {
-      kind: 'code',
-      label: 'Renderer → Agent · v1.0 action',
-      language: 'json',
-      code: `{
-  "version": "1.0",
-  "action": {
-    "name": "approve_trip",
-    "surfaceId": "travel",
-    "sourceComponentId": "approve",
-    "timestamp": "2026-11-29T09:30:00Z",
-    "context": {
-      "tripId": "sh-hz",
-      "budget": "910"
-    }
-  }
-}`,
-      items: [
-        ['推进对话回合', 'Agent 收到用户动作后，可回复新文本、局部更新原 Surface 或切换新界面。'],
-        ['轻量 RPC 分工', '纯数据联动优先走 functionCallId 关联的双向 RPC，不必每次进入对话主循环。'],
-        ['静态 ID 直传', '规范建议业务主键（如 tripId）直接用字面量写入 context，仅可变输入走 @path。'],
-      ],
-    },
-    takeaway: '提交动作同时携带稳定单据 ID 与变更字段，由后端业务服务复核身份、额度与单据状态。',
-    notes: [
-      '若接入 Agent SDK，需在传输适配层将 action、userMessage、error 与函数响应准确映射到所选通道（如 AG-UI 事件或 HTTP 流）。',
-      '注意区分 UI 消息重放与业务写操作幂等：断线重连后重发 updateComponents 是幂等的，但 approve_trip 这类动作必须带单据状态机或幂等键防重。',
-    ],
-    sources: ['v1', 'actions', 'transport'],
-  },
-  {
-    id: 'a2ui-inference',
-    title: 'Agent 侧生成、编译与发布管线',
-    nav: '生成与发布管线',
-    visual: {
-      kind: 'flow',
-      items: [
-        [
-          '注入目录契约',
-          '协商版本与可用 Catalog，向模型注入精简 Schema、绑定规则与少样本示例。',
-          'layers',
-        ],
-        [
-          '解析或编译',
-          'Direct JSON 直接解析标准消息；Express 将紧凑树形输出编译为扁平线协议。',
-          'braces',
-        ],
-        ['状态化预检', '结合 RendererState 跟踪当前活跃 Surface，在服务端预演校验候选消息。', 'shield'],
-        ['批次或流式发布', '批次模式全量通过后一次下发；流式模式边过检边推送，记录已投递边界。', 'send'],
-      ],
-    },
-    notes: [
-      'Agent SDK 提供两条消费入口：parseResponse 面向非流式整批校验与发布；openStream 面向流式渐进投递，支持读取 partialResults 处理半截输出。',
-      '测试多轮对话时需覆盖两种交互形态：每轮新建独立卡片（Chat 模式）与跨多轮持续演进同一块画布（Canvas 模式）。',
-    ],
-    sources: ['inference', 'integration', 'agents', 'gaps'],
+    sources: ['actions', 'v1', 'processor'],
   },
   {
     id: 'a2ui-validation',
-    title: '四层递进校验：从信封到业务授权',
-    nav: '四层校验体系',
-    summary: 'Agent 下发前预检，Renderer 接收后复验，业务后端守住最终写权限。',
+    title: 'JSON 能解析，界面还可能画不出来',
+    summary: '例如 Text 的 text 收到数字 680，消息可以解析，但不符合这个组件的规则。',
     visual: {
       kind: 'flow',
       items: [
-        ['信封与分帧', '收齐完整 JSON 帧，校验 version 字面量与唯一顶层消息键。', 'braces'],
-        [
-          'Catalog 契约',
-          '逐组件核验属性类型、allowedParents / Children、动态表达式与函数签名。',
-          'layers',
-        ],
-        [
-          '组件图完整性',
-          '核查唯一 ID、root 入口、循环引用与嵌套深度；流式阶段允许子节点晚到。',
-          'list-tree',
-        ],
-        ['运行时与授权', '兜底未命中路径、函数异常与超时，由后端服务裁决真实权限与额度。', 'shield'],
+        ['先读 JSON', '检查引号、括号和消息格式，确认协议版本和操作类型。'],
+        ['再检查组件', '按 Catalog 验证组件名和属性类型，例如 Text 能接收字符串或绑定。'],
+        ['最后检查关系', '确认区域已创建、整组布局有 root，并检查重复 ID、循环引用等问题。'],
       ],
     },
-    takeaway:
-      '分清协议 Schema 校验、前端控件 @checks 与后端业务风控三层职责，任何一层都不能替代后端鉴权。',
     notes: [
-      '校验失败会生成结构化错误（含 code、surfaceId、JSON Pointer path 与简短说明），既可用于线上监控，也可回喂给大模型定向修正。',
-      '面对外部或不可信 Agent 时，宿主还应限制单 Surface 最大组件数、树深、字符串长度与媒体 URL 协议，防止客户端渲染过载（DoS）或钓鱼欺骗。',
+      '生成端可以把协议、Catalog 和示例放入提示并先做校验，再发布到客户端。客户端仍需验证。不完整的流式布局可能暂时缺少引用的节点，最终完整性与单条消息格式应分别判断。',
+      '将错误类型和路径回送生成端，请它修正对应内容。限制重试次数，多次失败时回退为文字或固定表单。协议提供上报机制，重试策略由应用实现。',
     ],
-    sources: ['v1', 'integration', 'agents', 'eval'],
+    sources: ['v1', 'integration', 'processor'],
   },
   {
     id: 'a2ui-retry',
-    title: '校验失败后的两类自愈重试',
-    nav: '失败重试实验',
+    title: '修正后，应该重发多少？',
+    nav: '校验与重试实验',
     visual: { kind: 'retry' },
-    takeaway: '自愈重试须设次数与超时硬上限；耗尽后保留上一版可用 Surface 或平稳降级为文本摘要。',
     notes: [
-      '上方交互实验直接调用 @a2ui/web_core 的 MessageProcessor 执行真实 Schema 校验（故意传入数字类型的 text: 680 触发 VALIDATION_FAILED）。',
-      '切换「完整批次」与「渐进投递」可直观对比两种恢复策略：批次模式丢弃未发布的候选状态并重发完整消息组；流式模式因 createSurface 已落地，只需基于当前状态补发修正后的 updateComponents。',
-      '若流式生成中途结构严重错乱，Agent 也可主动下发 deleteSurface 清理残损视图，再以新 surfaceId 重建。TypeScript Agent SDK 的 KNOWN_GAPS 记录了截断流解析的若干边界场景。',
+      '先按「校验错误消息」，指给大家看 /components/0/text 的位置。重试通过后切到「逐条发送」，问大家之前建好的区域需不需要重建，再点一次重试。',
+      '本页调用真实的 processMessagesWithErrors，通过预设修正演示重试。批次模式先验证候选状态，通过后才交给应用发布。SDK 逐条处理，应用通过隔离候选处理器实现批次丢弃。',
+      '渐进投递时已成功的 createSurface 留在原处理器中。第二次处理只补发修正后的 updateComponents，同一 surfaceId 重复创建会产生完整性错误。',
     ],
-    sources: ['integration', 'agents', 'gaps'],
-  },
-  {
-    id: 'a2ui-version',
-    title: 'v0.9.1 到 v1.0 的关键演进',
-    nav: '版本与传输边界',
-    summary: '工程接入前先锁定四件事：线协议版本、Catalog 版本、SDK 导入路径与传输层映射。',
-    visual: {
-      kind: 'table',
-      headers: ['演进维度', 'v0.9 / v0.9.1 兼容线', 'v1.0 标准基线'],
-      rows: [
-        [
-          '版本号与语法前缀',
-          'version 写 "v0.9.1"；绑定与元属性无前缀（path、call、checks）。',
-          'version 写 "1.0"；指令与元属性统一加 @（@path、@call、@checks、@accessibility）。',
-        ],
-        [
-          '首帧初始化',
-          'createSurface 仅建空壳，组件与数据须分条后续发送。',
-          'createSurface 支持单条消息内联 components 与 dataModel。',
-        ],
-        [
-          '数据字段删除',
-          'updateDataModel 省略 value 字段即删除该路径。',
-          'updateDataModel 要求必填 value，显式传 null 表示删除。',
-        ],
-        [
-          '上行与双向能力',
-          '仅支持用户 action 事件、错误上报与本地客户端函数。',
-          '新增 Agent↔Renderer 双向函数 RPC 与 action 可选 userMessage。',
-        ],
-      ],
-    },
-    notes: [
-      '更早期的 v0.8 使用 BeginRendering / SurfaceUpdate 旧消息族：虽然 @a2ui/web_core 的 MessageProcessor 仍内置 v0.8 解析适配，但 React 侧 @a2ui/react/v0_8 遗留包自带独立 A2UIProvider，不能与现代 A2uiSurface 混用。',
-      '选传输层时别只看消息体积：重点核对乱序保护、背压、断线重连后 Surface 状态如何续接，以及 RPC 超时语义。',
-    ],
-    sources: ['versions', 'v09', 'v1', 'transport', 'react'],
-  },
-  {
-    id: 'a2ui-boundaries',
-    title: 'A2UI 的适用边界',
-    nav: '适用边界',
-    visual: {
-      kind: 'cards',
-      items: [
-        [
-          '优先采用',
-          '需要复用宿主设计系统跨 Web / 移动端动态组合澄清表单、筛选列表、状态看板与分步审批卡片。',
-          'circle-check',
-        ],
-        [
-          '谨慎评估',
-          '自由画布、3D 视图、富交互地图或代码编辑器；若团队无人维护公共 Catalog，需求仍会退化为逐个写死组件。',
-          'panels',
-        ],
-        [
-          '主要工程投入',
-          '跨端 Catalog Schema 与实现同步、流式半成品体验打磨、大模型生成合格率评测及异常重试监控。',
-          'triangle-alert',
-        ],
-      ],
-    },
-    takeaway:
-      '对于字段与风控步骤长期固定的高频核心主链路（如收银台、最终放款确认），手写确定性原生界面往往更稳、更省。',
-    notes: [
-      '声明式协议消除了「执行任意远端脚本」的风险，但并不自动免疫业务层攻击：自定义组件仍须严格过滤富文本、跳转链接与敏感属性。',
-      '接下来进入前端同学最关心的一章：当 A2UI JSON 流进浏览器，@a2ui/react 0.16.1 内部究竟如何把扁平字典变成高性能的响应式 React 组件树？',
-    ],
-    sources: ['a2ui', 'renderers', 'v1', 'react'],
+    sources: ['integration', 'v1', 'processor'],
   },
 ])
