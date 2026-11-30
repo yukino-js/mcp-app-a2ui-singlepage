@@ -40,6 +40,13 @@ export const sources: Record<string, { label: string; url: string }> = {
   mcpInA2ui: { label: '在 A2UI 中嵌入 MCP Apps', url: a2uiSite + '/guides/mcp-apps-in-a2ui/' },
   processor: { label: '消息处理器源码', url: coreFiles + '/processing/message-processor.ts' },
   resolver: { label: '节点解析器源码', url: coreFiles + '/resolution/node-resolver.ts' },
+  signalCore: { label: 'Signal 实现源码', url: coreFiles + '/reactivity/signals.ts' },
+  model: { label: 'DataModel 源码', url: coreFiles + '/state/data-model.ts' },
+  reactRender: { label: 'React 渲染与提交', url: 'https://react.dev/learn/render-and-commit' },
+  externalStore: {
+    label: 'React 外部状态订阅',
+    url: 'https://react.dev/reference/react/useSyncExternalStore',
+  },
   binder: { label: '绑定逻辑源码', url: coreFiles + '/resolution/generic-binder.ts' },
   react: { label: 'React 渲染器文档', url: reactFiles + '/README.md' },
   surface: { label: 'A2uiSurface.tsx', url: reactFiles + '/src/A2uiSurface.tsx' },

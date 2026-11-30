@@ -51,9 +51,14 @@ return surface
           '保留现有组件定义。渲染器重新计算读取 /budget 的属性，比如预览文字。',
         ],
         [
+          '智能体确认审批',
+          'updateDataModel 写入 /approval',
+          '点击后发出 action，短暂显示审批中。收到回复后，状态变为已审批。',
+        ],
+        [
           '智能体改签行程',
-          'updateDataModel 写入 /status',
-          '只写入行程状态的地址。预算框继续读取自己绑定的 /budget。',
+          'updateDataModel 写入 /itinerary',
+          '只更新行程。预算框和审批状态继续读取各自绑定的地址。',
         ],
       ],
     },
@@ -92,6 +97,43 @@ const props = useSyncExternalStore(subscribe, snapshot)`,
       '版本基线：本演示使用 @a2ui/react 和 @a2ui/web_core 0.16.1。兼容实现对 React 18+ 优先用原生 useSyncExternalStore，对 React 17 使用包内实现。',
     ],
     sources: ['surface', 'nodeView', 'binder'],
+  },
+  {
+    id: 'react-signal-scope',
+    title: 'Signal 的浅层响应式，省在哪里？',
+    nav: 'Signal 的更新范围',
+    visual: {
+      kind: 'code',
+      label: '@a2ui/web_core · 对象与路径',
+      language: 'typescript',
+      code: `const form = signal({ budget: "680" })
+effect(() => console.log(getValue(form).budget))
+
+getValue(form).budget = "920"     // 原地修改，无通知
+setValue(form, { budget: "920" }) // 换对象，有通知
+
+// 在 A2UI 数据模型中按路径更新
+surface.dataModel.set("/budget", "920")`,
+      items: [
+        ['浅层响应式', 'Signal 追踪自己持有的值。对象字段原地修改时，订阅者收不到通知。', 'eye'],
+        [
+          '缩小更新入口',
+          '输入框和预览可以各自订阅预算。把整张卡的数据放在父组件时，更新通常从父组件发起。',
+          'list-tree',
+        ],
+        [
+          'React Fiber 继续负责渲染',
+          'Signal 提供变更通知。React 收到节点的新快照，再安排渲染和提交。',
+          'workflow',
+        ],
+      ],
+    },
+    notes: [
+      '先请观众猜哪一行会让 effect 再打印一次。示例针对本演示的默认实现，web_core 0.16.1 由 @preact/signals-core 提供 Signal。',
+      'DataModel.getSignal(path) 为数据路径提供 Signal。set 更新时也会处理受影响的父路径和子路径。绑定整份对象通常会比绑定单一字段收到更多变化。',
+      'React 也可以用状态下沉、拆分订阅或 memo 收窄更新。A2UI 把这种依赖关系放在数据绑定层，由 useSyncExternalStore 连接 React。具体性能还取决于订阅数量、快照稳定性和实际渲染成本。',
+    ],
+    sources: ['signalCore', 'model', 'reactRender', 'externalStore'],
   },
   {
     id: 'react-catalog',

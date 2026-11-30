@@ -46,11 +46,11 @@ export const a2ui = chapterSlides('a2ui', [
     id: 'react-lab',
     title: '动手演示：从空白到差旅审批卡片',
     nav: '动手演示',
-    summary: '按顺序发送消息。点「把预算改为 ¥920」后，观察输入框和预算预览一起更新。',
+    summary: '把预算改为 ¥920，再点「确认并发送」。观察预算预览、发送的消息和收到回复后的审批状态。',
     visual: { kind: 'lab' },
     notes: [
       '发完「摆放组件」先停一下，请大家找空白的预算框。初始预算是 680。点「把预算改为 ¥920」，指给观众看刚发送的消息只写了 /budget，输入框和预览都跟着变了。',
-      '点「确认并发送」，让大家在回传消息里找到 context.budget 的 920。也可以手动把预算改成 980，再发送一次。最后点「只更新行程」，请观众检查刚填的预算是否保留。',
+      '点「确认并发送」，让大家在发送的 action 里找到 context.budget 的 920，再看「审批中」和模拟智能体返回的 /approval 更新。点「只更新行程」后，检查已审批状态和预算是否保留。',
       '沿用首个提交里的差旅示例。消息由本页预设，交给真实的 MessageProcessor 和 A2uiSurface。按钮事件由 SDK 产生后在本页显示，也可发送 deleteSurface 观察卸载。',
       '演示的 Text、Column、TextField 和 Button 使用本项目的 React 组件实现，使用已有的 web_core 补丁获得基础组件的 API。',
     ],
@@ -124,32 +124,6 @@ export const a2ui = chapterSlides('a2ui', [
     sources: ['data', 'pointer', 'binder'],
   },
   {
-    id: 'a2ui-events',
-    title: '输入、点击和调用函数，各走哪条路？',
-    visual: {
-      kind: 'table',
-      headers: ['发生了什么', '消息 / 写法', '谁来处理'],
-      rows: [
-        ['修改预算', '本地绑定写入', '渲染器改 /budget，预览跟着刷新。'],
-        ['点确认', 'action.event → action', '渲染器取当前预算，连同按钮 ID 一起发给智能体。'],
-        ['预算预览加上 ¥', '@call: formatString', '渲染器执行已登记的本地函数。'],
-        [
-          '跨端调用函数并等待结果',
-          'callAgentFunction / callRendererFunction',
-          '发起方用对应 response 接收结果。',
-        ],
-        ['收到无效消息', 'error', '渲染器可反馈错误类型和位置。'],
-      ],
-    },
-    notes: [
-      '先讲前三行。用刚刚的 920 区分三件事：键入时只改本地值，预览加 ¥ 在浏览器完成，点击按钮才产生发给智能体的消息。',
-      '客户端出站 action 包含 surfaceId、sourceComponentId、name、timestamp 和解析后的 context。配置 unifiedOutbound 时，SDK 通过同一个 outboundListener 交出这些消息，由应用接上实际传输。',
-      'v1.0 提供 rendererFunctionResponse 与 agentFunctionResponse，分别与对应 call 配对。跨端函数需满足 Catalog 配置的调用者约束与适用的用户触发条件。',
-      '提交动作的权限、金额和幂等性都在业务服务端重新验证。前端能够触发已声明动作只代表协议链路有效。',
-    ],
-    sources: ['actions', 'v1', 'processor'],
-  },
-  {
     id: 'a2ui-action-wire',
     title: '点下确认，智能体收到了什么？',
     nav: '看一次点击回传',
@@ -175,7 +149,7 @@ export const a2ui = chapterSlides('a2ui', [
       ],
     },
     notes: [
-      '可以回到演示，用另一笔预算再按一次，观察 context.budget。实际事件还带有 timestamp。代码片段只展示讲解所需字段。',
+      '可以回到演示，用另一笔预算再按一次，观察 context.budget。实际事件还带有 timestamp。跨端函数调用和错误反馈由各自的消息处理，有需要时再查官方规范。',
       '接上实际服务后，服务端应校验当前用户、行程归属和预算，并防止重复提交。同一个动作发来多次时，是否已经执行由业务状态判断。',
     ],
     sources: ['actions', 'messages', 'binder'],

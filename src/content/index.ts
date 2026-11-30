@@ -34,6 +34,7 @@ const movedSlides: Record<string, string> = {
   'gen-output-shapes': 'generative-ui',
   'two-contracts': 'technical-selection',
   'a2ui-catalog': 'react-catalog',
+  'a2ui-events': 'a2ui-action-wire',
   'a2ui-version': 'a2ui-messages',
   'react-binder': 'react-signals',
   'react-gaps': 'react-catalog',

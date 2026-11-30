@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
+import { LoaderCircle } from 'lucide-react'
 import { createComponentImplementation } from '@a2ui/react'
 import { Catalog } from '@a2ui/web_core'
 import {
@@ -23,8 +24,23 @@ const Column = createComponentImplementation(ColumnApi, ({ props, buildChild }) 
   </div>
 ))
 
-const Text = createComponentImplementation(TextApi, function Text({ props }) {
+export const approvingLabel = '审批中…'
+
+const Text = createComponentImplementation(TextApi, function Text({ props, context }) {
   const reducedMotion = useReducedMotion()
+  if (context.componentModel.id === 'status') {
+    return (
+      <span className="a2ui-text inline-flex items-center gap-2" role="status">
+        {props.text === approvingLabel && (
+          <LoaderCircle
+            className="size-4 text-accent-foreground motion-safe:animate-spin"
+            aria-hidden="true"
+          />
+        )}
+        {props.text}
+      </span>
+    )
+  }
   if (props.variant !== 'caption') return <span className="a2ui-text">{props.text}</span>
 
   return (
