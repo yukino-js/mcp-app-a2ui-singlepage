@@ -39,6 +39,8 @@ function Cover({ onStart }: { onStart: () => void }) {
       </div>
       <div className="cover-visual">
         <div className="visual-grid"></div>
+        <div className="visual-orbit orbit-one"></div>
+        <div className="visual-orbit orbit-two"></div>
         <div className="visual-vertical"></div>
         <Card className="protocol-card protocol-mcp">
           <span className="protocol-icon">
@@ -48,6 +50,9 @@ function Cover({ onStart }: { onStart: () => void }) {
             <strong>MCP Apps</strong>
             <small>Tool → HTML View</small>
           </div>
+          <span className="protocol-arrow">
+            <Icon name="arrow-up-right" size={17} />
+          </span>
         </Card>
         <div className="visual-connector">
           <span></span>
@@ -62,7 +67,12 @@ function Cover({ onStart }: { onStart: () => void }) {
             <strong>A2UI</strong>
             <small>Agent → JSON → React</small>
           </div>
+          <span className="protocol-arrow">
+            <Icon name="arrow-up-right" size={17} />
+          </span>
         </Card>
+        <div className="visual-marker marker-left"></div>
+        <div className="visual-marker marker-right"></div>
       </div>
       <div className="cover-baselines">
         <span>

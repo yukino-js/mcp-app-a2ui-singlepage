@@ -32,7 +32,7 @@ export function Diagram({ graph, label, light }: { graph: string; label: string;
           themeVariables: {
             fontFamily: 'system-ui, sans-serif',
             fontSize: '14px',
-            primaryColor: dark ? '#24334b' : '#eef0ff',
+            primaryColor: dark ? '#202e4a' : '#eef0ff',
             primaryBorderColor: dark ? '#57678e' : '#a4adda',
             primaryTextColor: dark ? '#f3f5ff' : '#20264d',
             lineColor: dark ? '#9eaed5' : '#5b6798',

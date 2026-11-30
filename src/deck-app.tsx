@@ -148,7 +148,7 @@ export function DeckApp() {
     document.documentElement.dataset.theme = theme
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', light ? '#edf1f8' : '#101620')
+      ?.setAttribute('content', light ? '#eef0f7' : '#10111a')
   }, [theme, light])
 
   function toggleTheme() {
