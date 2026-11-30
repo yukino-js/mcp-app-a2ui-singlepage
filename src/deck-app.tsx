@@ -335,7 +335,10 @@ export function DeckApp() {
                 <span>章节目录</span>
                 <Icon name="list-tree" size={16} />
               </div>
-              <ScrollArea className="min-h-0" viewportProps={{ tabIndex: -1 }}>
+              <ScrollArea
+                className="min-h-0 flex-1"
+                viewportProps={{ tabIndex: -1, className: 'overscroll-contain' }}
+              >
                 <Outline page={page} onNavigate={followSlide} />
               </ScrollArea>
             </aside>

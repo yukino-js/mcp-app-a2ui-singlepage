@@ -63,6 +63,13 @@ const frames = [
     },
   },
   {
+    label: '把预算改为 ¥920',
+    message: {
+      version,
+      updateDataModel: { surfaceId, path: '/budget', value: '920' },
+    },
+  },
+  {
     label: '只更新行程',
     message: {
       version,
@@ -112,7 +119,7 @@ export function A2uiLab() {
   }, [])
 
   const current = frames[step]
-  const displayed = current ?? frames.at(-1)!
+  const lastSent = frames[step - 1]
 
   function send() {
     if (!current || !processor.current) return
@@ -134,22 +141,15 @@ export function A2uiLab() {
 
   return (
     <div className="lab-layout">
-      <div className="lab-input">
-        <div className="widget-controls">
-          <Button size="sm" disabled={!current} onClick={send}>
-            <Icon name="send" size={15} />
-            {current ? current.label : '已发送全部消息'}
-          </Button>
-          <Button variant="outline" size="sm" onClick={reset}>
-            <Icon name="reset" size={15} />
-            重置
-          </Button>
-        </div>
-        <CodeBlock
-          className="lab-code"
-          code={stringify(displayed.message)}
-          label={current ? `待发送消息（${step + 1}/${frames.length}）` : '最后一条消息'}
-        />
+      <div className="widget-controls lab-controls">
+        <Button size="sm" disabled={!current} onClick={send}>
+          <Icon name="send" size={15} />
+          {current ? current.label : '已发送全部消息'}
+        </Button>
+        <Button variant="outline" size="sm" onClick={reset}>
+          <Icon name="reset" size={15} />
+          重置
+        </Button>
       </div>
       <Card className="lab-output">
         <div className="panel-label">
@@ -183,6 +183,11 @@ export function A2uiLab() {
           </pre>
         </div>
       </Card>
+      <CodeBlock
+        className="lab-code"
+        code={stringify(lastSent?.message ?? create)}
+        label={lastSent ? `刚发送的消息（${step}/${frames.length}）` : '待发送消息'}
+      />
     </div>
   )
 }
