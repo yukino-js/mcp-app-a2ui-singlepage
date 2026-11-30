@@ -39,24 +39,3 @@ export const decision = chapterSlides('decision', [
     sources: ['mcpOverview', 'mcpInA2ui', 'a2uiMcp'],
   },
 ])
-
-export const references = chapterSlides('sources', [
-  {
-    id: 'references',
-    title: '规范、源码与演示',
-    nav: '参考资料',
-    visual: {
-      kind: 'sources',
-      groups: [
-        { label: 'MCP Apps', sources: ['mcp', 'stable', 'draft', 'mcpMatrix'] },
-        { label: '生成式 UI', sources: ['gen', 'paper'] },
-        { label: 'A2UI 与 React', sources: ['a2ui', 'v1', 'react', 'surface', 'nodeView', 'binder'] },
-      ],
-    },
-    notes: [
-      '协议示例采用 A2UI v1.0，本地演示采用 @a2ui/react / @a2ui/web_core 0.16.1。React 源码链接固定到对应调研提交。',
-      '与项目原有 26autumn 两篇研究文档、generative-ui-research-report.md 和 research_notes 中的增量笔记交叉核对后，页面将可公开查阅的官方规范、源码和论文作为引用。',
-    ],
-    sources: [],
-  },
-])

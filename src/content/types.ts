@@ -1,5 +1,5 @@
 export type Point = [title: string, body: string, icon?: string]
-export type Chapter = 'start' | 'gen' | 'mcp' | 'a2ui' | 'react' | 'decision' | 'sources'
+export type Chapter = 'start' | 'gen' | 'mcp' | 'a2ui' | 'react' | 'decision'
 export type Visual =
   | { kind: 'cover' }
   | { kind: 'cards'; items: Point[] }
@@ -7,7 +7,6 @@ export type Visual =
   | { kind: 'code'; label: string; language?: 'json' | 'typescript'; code: string; items: Point[] }
   | { kind: 'table'; headers: string[]; rows: string[][] }
   | { kind: 'familiar' | 'lab' | 'retry' | 'selector' }
-  | { kind: 'sources'; groups: { label: string; sources: string[] }[] }
 
 export interface Slide {
   id: string

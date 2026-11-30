@@ -25,11 +25,13 @@ function Cover({ onStart, onDemo }: { onStart: () => void; onDemo: () => void })
     <div className="cover-grid">
       <div className="cover-copy">
         <h1 id="slide-heading" tabIndex={-1}>
-          从 MCP Apps
-          <br />到 A2UI
+          <span className="cover-line">MCP Apps</span>
+          <span className="cover-line">
+            <span className="cover-cross">×</span> A2UI
+          </span>
         </h1>
-        <p className="cover-tagline">用 React 渲染第一张生成式界面</p>
-        <div className="mt-6 flex flex-wrap gap-2.5 sm:mt-8">
+        <p className="cover-tagline">从工具到界面</p>
+        <div className="cover-actions flex flex-wrap gap-2.5">
           <Button size="lg" onClick={onStart}>
             开始演示 <Icon name="arrow-right" size={17} />
           </Button>
@@ -38,38 +40,53 @@ function Cover({ onStart, onDemo }: { onStart: () => void; onDemo: () => void })
           </Button>
         </div>
       </div>
-      <figure className="cover-visual" aria-label="JSON 将差旅审批的预算输入框绑定到预算数据">
-        <div className="cover-example cover-example-code">
-          <div className="panel-label">
-            <Icon name="braces" size={16} /> A2UI JSON
+      <div className="cover-visual">
+        <div className="visual-grid"></div>
+        <div className="visual-orbit orbit-one"></div>
+        <div className="visual-orbit orbit-two"></div>
+        <div className="visual-vertical"></div>
+        <Card className="protocol-card protocol-mcp">
+          <span className="protocol-icon">
+            <Icon name="box" size={24} />
+          </span>
+          <div>
+            <strong>MCP Apps</strong>
+            <small>Tool → HTML View</small>
           </div>
-          <pre>
-            <code>
-              {'{\n  "component": "TextField",\n  "label": "预算（元）",\n  "value": { '}
-              <span>{'"@path": "/budget"'}</span>
-              {' }\n}'}
-            </code>
-          </pre>
+          <span className="protocol-arrow">
+            <Icon name="arrow-up-right" size={17} />
+          </span>
+        </Card>
+        <div className="visual-connector">
+          <span></span>
+          <Icon name="git-compare-arrows" size={18} />
+          <span></span>
         </div>
-        <div className="cover-connector" aria-hidden="true">
-          <Icon name="arrow-down" size={18} />
-        </div>
-        <div className="cover-example cover-example-ui">
-          <div className="panel-label">
-            <Icon name="panels" size={16} /> React 界面
+        <Card className="protocol-card protocol-a2ui">
+          <span className="protocol-icon">
+            <Icon name="layers" size={24} />
+          </span>
+          <div>
+            <strong>A2UI</strong>
+            <small>Agent → JSON → React</small>
           </div>
-          <div className="cover-form">
-            <strong>差旅审批</strong>
-            <div className="cover-route">
-              <span>上海</span>
-              <Icon name="arrow-right" size={14} />
-              <span>杭州</span>
-            </div>
-            <span className="cover-field-label">预算（元）</span>
-            <span className="cover-budget mono">680</span>
-          </div>
-        </div>
-      </figure>
+          <span className="protocol-arrow">
+            <Icon name="arrow-up-right" size={17} />
+          </span>
+        </Card>
+        <div className="visual-marker marker-left"></div>
+        <div className="visual-marker marker-right"></div>
+      </div>
+      <div className="cover-baselines">
+        <span>
+          <Icon name="box" size={15} />
+          MCP Apps Stable · 2026-01-26
+        </span>
+        <span>
+          <Icon name="layers" size={15} />
+          A2UI v1.0 · @a2ui/react 0.16.1
+        </span>
+      </div>
     </div>
   )
 }
@@ -153,19 +170,6 @@ function VisualBody({ visual }: { visual: Visual }) {
       return <RetryLab />
     case 'selector':
       return <ScenarioSelector />
-    case 'sources':
-      return (
-        <div className="source-grid">
-          {visual.groups.map((group) => (
-            <section key={group.label}>
-              <h3>{group.label}</h3>
-              {group.sources.map((id) => (
-                <SourceLink key={id} id={id} />
-              ))}
-            </section>
-          ))}
-        </div>
-      )
     case 'cover':
       return null
   }

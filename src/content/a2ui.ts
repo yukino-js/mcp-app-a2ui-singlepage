@@ -57,6 +57,37 @@ export const a2ui = chapterSlides('a2ui', [
     sources: ['react', 'processor', 'v1'],
   },
   {
+    id: 'a2ui-example',
+    title: '两条组件定义，怎样组成一棵树？',
+    nav: '组件列表如何成树',
+    visual: {
+      kind: 'code',
+      label: 'v1.0 · updateComponents',
+      code: `{
+  "version": "1.0",
+  "updateComponents": {
+    "surfaceId": "travel",
+    "components": [
+      { "id": "root", "component": "Column",
+        "children": ["heading"] },
+      { "id": "heading", "component": "Text",
+        "text": "差旅审批" }
+    ]
+  }
+}`,
+      items: [
+        ['先找到区域', '更新发给已创建的 travel 区域。', 'panels'],
+        ['从 root 开始找', 'root 是一列。children 里放着子组件的 ID，排列顺序由数组决定。', 'list-tree'],
+        ['用本地组件绘制', '找到 heading 后，React 用注册的 Text 显示「差旅审批」。', 'component'],
+      ],
+    },
+    notes: [
+      '先让大家在右侧脑补一列只有一个标题的界面，再指出 heading 在列表中单独定义。后续可按同一 ID 更新组件，数据更新则走独立的 updateDataModel。',
+      '这条消息可在已创建 travel 区域后发送。初始布局通过 ID 串起，完整树还要满足根节点、引用关系和 Catalog 字段校验。',
+    ],
+    sources: ['messages', 'v1', 'resolver'],
+  },
+  {
     id: 'a2ui-pointer',
     title: '同一笔预算，输入框和预览一起变',
     summary: 'JSON Pointer 是数据的地址。把两个组件都指向 /budget，它们就会读取同一个值。',
@@ -119,6 +150,37 @@ export const a2ui = chapterSlides('a2ui', [
     sources: ['actions', 'v1', 'processor'],
   },
   {
+    id: 'a2ui-action-wire',
+    title: '点下确认，智能体收到了什么？',
+    nav: '看一次点击回传',
+    visual: {
+      kind: 'code',
+      label: 'v1.0 · 确认按钮发出的 action（节选）',
+      code: `{
+  "version": "1.0",
+  "action": {
+    "name": "approve_trip",
+    "surfaceId": "travel",
+    "sourceComponentId": "approve",
+    "context": {
+      "tripId": "sh-hz",
+      "budget": "920"
+    }
+  }
+}`,
+      items: [
+        ['用 name 匹配动作', '服务端根据 approve_trip 找到审批处理逻辑。', 'pointer'],
+        ['用 ID 确定来源', 'surfaceId 指向这张卡，sourceComponentId 指向触发按钮。', 'panels'],
+        ['读取点击时的值', '按钮定义时绑定 /budget。创建消息时才读这个地址，所以发出的是 920。', 'eye'],
+      ],
+    },
+    notes: [
+      '可以回到演示，用另一笔预算再按一次，观察 context.budget。实际事件还带有 timestamp。代码片段只展示讲解所需字段。',
+      '接上实际服务后，服务端应校验当前用户、行程归属和预算，并防止重复提交。同一个动作发来多次时，是否已经执行由业务状态判断。',
+    ],
+    sources: ['actions', 'messages', 'binder'],
+  },
+  {
     id: 'a2ui-validation',
     title: 'JSON 能解析，界面还可能画不出来',
     summary: '例如 Text 的 text 收到数字 680，消息可以解析，但不符合这个组件的规则。',
@@ -135,6 +197,38 @@ export const a2ui = chapterSlides('a2ui', [
       '将错误类型和路径回送生成端，请它修正对应内容。限制重试次数，多次失败时回退为文字或固定表单。协议提供上报机制，重试策略由应用实现。',
     ],
     sources: ['v1', 'integration', 'processor'],
+  },
+  {
+    id: 'a2ui-inference',
+    title: '怎样让模型修复一条无效消息？',
+    nav: '给模型的修正反馈',
+    visual: {
+      kind: 'code',
+      label: '生成端 · 校验与重试伪代码',
+      language: 'typescript',
+      code: `let feedback
+for (let attempt = 0; attempt < 3; attempt++) {
+  const draft = await generate(catalog, feedback)
+  const check = validate(draft)
+  if (check.ok) return publish(check.messages)
+  feedback = { path: check.path, reason: check.reason }
+}
+return showFallback()`,
+      items: [
+        ['告诉模型可用条件', '把当前版本、支持的组件清单和一份有效示例一起给模型。', 'layers'],
+        [
+          '指出哪一项不对',
+          '例如 /components/0/text 收到了数字。把位置和原因交回生成端。',
+          'triangle-alert',
+        ],
+        ['限制修复次数', '仍然失败时显示文字结果或固定表单，让用户继续完成任务。', 'shield'],
+      ],
+    },
+    notes: [
+      '这里演示发送前验证完整候选结果的策略。三次尝试是示例参数，可按等待时间和场景调整。validate 要覆盖 JSON 解析、协议结构和 Catalog 校验。',
+      '流式场景中，已送达的消息可能已经改变客户端状态。确认保留了哪些状态，再决定补发哪条消息。下一页可对比完整批次与逐条发送两种情况。',
+    ],
+    sources: ['integration', 'v1', 'processor'],
   },
   {
     id: 'a2ui-retry',

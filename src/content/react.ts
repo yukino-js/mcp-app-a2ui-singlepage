@@ -33,6 +33,37 @@ return surface
     sources: ['react', 'surface', 'resolver'],
   },
   {
+    id: 'react-resolution',
+    title: '改布局和改预算，走两条更新路径',
+    nav: '结构和数据分别怎样更新',
+    visual: {
+      kind: 'table',
+      headers: ['想改什么', '进入哪里', '渲染器处理什么'],
+      rows: [
+        [
+          '卡片里加一条说明',
+          'updateComponents',
+          '改组件列表及引用。NodeResolver 从 root 找到新增节点，React 把它画出来。',
+        ],
+        [
+          '预算从 680 变为 920',
+          '输入框写入 /budget',
+          '保留现有组件定义。渲染器重新计算读取 /budget 的属性，比如预览文字。',
+        ],
+        [
+          '智能体改签行程',
+          'updateDataModel 写入 /status',
+          '只写入行程状态的地址。预算框继续读取自己绑定的 /budget。',
+        ],
+      ],
+    },
+    notes: [
+      '用演示中的改签操作，引导观众解释预算为何保留。布局定义与业务值存在 SurfaceModel 的不同模型中，节点依赖把数据值连到组件属性。',
+      'React 订阅根节点来感知根结构变化，也在节点层订阅解析后的 props。子结构变化也可由父节点的 props 信号通知，不能把每次布局更新都等同于替换整个根节点。',
+    ],
+    sources: ['resolver', 'surface', 'nodeView'],
+  },
+  {
     id: 'react-signals',
     title: 'React 怎样知道要刷新预算预览？',
     summary: 'Signal 可以理解为可订阅的值。渲染器用它来追踪组件依赖了哪些数据。',
@@ -55,7 +86,7 @@ const props = useSyncExternalStore(subscribe, snapshot)`,
       ],
     },
     notes: [
-      '先从右侧的预算变化讲起，再指代码的 getValue 和 peekValue：前者在 effect 里记录依赖，后者让 React 读取快照。只有时间充裕时再展开根节点与属性订阅的区别。',
+      '先从右侧的预算变化讲起，再指代码的 getValue 和 peekValue：前者在 effect 里记录依赖，后者让 React 读取快照。结合前一页回顾根节点和属性分别订阅什么。',
       'A2uiSurface 的订阅用 effect 读取 resolver.rootNode，getSnapshot 用 peekValue 取当前根节点。节点层的 useNodeView 则把 binder 的 props 订阅接到 useSyncExternalStore，因此根结构订阅和属性更新分别有入口。',
       '只改 /budget 时不会重新发送组件定义。受影响的绑定会重新求值，不等于 React 应用对任何无关渲染都有性能保证。',
       '版本基线：本演示使用 @a2ui/react 和 @a2ui/web_core 0.16.1。兼容实现对 React 18+ 优先用原生 useSyncExternalStore，对 React 17 使用包内实现。',
