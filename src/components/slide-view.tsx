@@ -5,7 +5,7 @@ import type { Point, Slide, Visual } from '../content/types'
 import { CodeBlock } from './code-block'
 import { Diagram, PaperChart } from './diagrams'
 import { A2uiLab, RetryLab } from './lab'
-import { ScenarioSelector } from './selection'
+import { FamiliarUiShowcase, ScenarioSelector } from './selection'
 import { Button } from './ui/button'
 import { Card } from './ui/card'
 import { Alert, AlertDescription } from './ui/alert'
@@ -175,6 +175,8 @@ function VisualBody({ visual, light }: { visual: Visual; light: boolean }) {
       )
     case 'chart':
       return <PaperChart light={light} />
+    case 'familiar':
+      return <FamiliarUiShowcase />
     case 'lab':
       return <A2uiLab />
     case 'retry':

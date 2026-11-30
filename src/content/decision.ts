@@ -140,7 +140,17 @@ export const references = chapterSlides('sources', [
         },
         {
           label: '生成式 UI 与生态',
-          sources: ['paper', 'gen', 'pagen', 'a2uiMcp', 'agui', 'jsonRender'],
+          sources: [
+            'paper',
+            'gen',
+            'pagen',
+            'openaiVisualize',
+            'openaiApps',
+            'agyMcp',
+            'a2uiMcp',
+            'agui',
+            'jsonRender',
+          ],
         },
       ],
     },

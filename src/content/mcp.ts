@@ -5,7 +5,8 @@ export const mcp = chapterSlides('mcp', [
     id: 'mcp-architecture',
     title: '工具、宿主与沙箱 View',
     nav: '架构与双通道',
-    summary: 'MCP Apps（SEP-1865）是 MCP 的可选界面扩展，让工具将交互式 Web 视图安全嵌入对话宿主。',
+    summary:
+      'MCP Apps（SEP-1865）是目前跨 AI 客户端落地最广的界面扩展标准，让工具将预构建 Web 视图安全嵌入对话宿主。',
     visual: {
       kind: 'diagram',
       label: '三个角色与两条独立通道',
@@ -20,10 +21,10 @@ export const mcp = chapterSlides('mcp', [
     },
     takeaway: 'Server↔Host 与 Host↔View 分别握手，Host 居中收敛渲染、路由与授权边界。',
     notes: [
-      '多个工具可指向同一个 ui:// 资源 URI：Host 预取并缓存静态 HTML 模板，每次工具调用只需向 View 注入当次输入和结果。',
+      'Claude、ChatGPT（Apps SDK）、VS Code、Cursor、Goose 与 Antigravity 均基于这套模型互通。与 Visualize 类实时写 HTML 不同，多个工具可复用同一个 ui:// 静态资源，Host 预取缓存后每次仅向 View 注入当次输入与结果。',
       '规范文本统称运行态界面为 View；官方 TypeScript SDK（@modelcontextprotocol/ext-apps）的客户端入口类名沿用 App。',
     ],
-    sources: ['stable', 'mcpOverview', 'bridge'],
+    sources: ['stable', 'mcpOverview', 'openaiApps', 'agyMcp'],
   },
   {
     id: 'mcp-registration',
@@ -344,7 +345,7 @@ async function approve(tripId: string, budget: number) {
     takeaway: '把主工具的文本摘要做好做稳，再在目标宿主逐项验收首帧耗时、焦点进出、权限拒绝与断网回退。',
     notes: [
       '不能仅凭「某客户端在矩阵里勾选了支持」就默认体验达标：聊天卡片折叠重挂载、全屏切换和工具报错都在不同宿主有细节差异。',
-      '下一章转向另一条思路：如果不分发 HTML/JS，而是让 Agent 用纯声明式数据驱动宿主自己的组件库，该怎么设计协议？这就是 A2UI。',
+      '下一章进入本次分享的核心重点：如果不发整包 HTML/JS、也不起跨源 iframe，而是让 Agent 用纯声明式数据直接编排宿主自己的 React 与原生组件库，协议和渲染器该如何设计？这就是 A2UI。',
     ],
     sources: ['mcpMatrix', 'mcpPatterns', 'quickstart'],
   },

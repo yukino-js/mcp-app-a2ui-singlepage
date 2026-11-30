@@ -41,6 +41,12 @@ export const sources: Record<string, { label: string; url: string }> = {
   gen: { label: 'Generative UI 项目与演示', url: 'https://generativeui.github.io/' },
   paper: { label: 'arXiv:2604.09577v1', url: 'https://arxiv.org/html/2604.09577v1' },
   pagen: { label: 'PAGEN 评测数据集', url: 'https://generativeui.github.io/pagen/' },
+  openaiVisualize: {
+    label: 'ChatGPT 交互式可视化',
+    url: 'https://openai.com/index/new-ways-to-learn-math-and-science-in-chatgpt/',
+  },
+  openaiApps: { label: 'OpenAI Apps SDK（MCP）', url: 'https://developers.openai.com/apps-sdk' },
+  agyMcp: { label: 'Antigravity MCP 与 UI 文档', url: 'https://antigravity.google/docs/mcp' },
   a2ui: { label: 'A2UI 仓库', url: a2ui },
   versions: { label: 'A2UI 版本清单', url: a2ui + '/blob/main/specification/versions.json' },
   v1: { label: 'A2UI v1.0 规范', url: a + '/specification/v1.0-a2ui/' },
