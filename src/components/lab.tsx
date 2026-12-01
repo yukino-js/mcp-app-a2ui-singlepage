@@ -247,10 +247,10 @@ export function A2uiLab() {
         )}
         <div className="lab-outbound">
           <div className="panel-label">
-            <Icon name="arrow-up-right" size={14} /> 发给智能体的消息
+            <Icon name="arrow-up-right" size={14} /> 审批动作消息（action）
           </div>
           <pre className="lab-event" aria-live="polite" tabIndex={action ? 0 : undefined}>
-            {action || '点确认后在这里查看 action。'}
+            {action || '等待提交审批动作'}
           </pre>
         </div>
       </Card>
@@ -356,8 +356,8 @@ export function RetryLab() {
           </div>
           <p>
             {mode === 'batch'
-              ? '先在临时区域检查整组消息。修正后，重新验证整组。'
-              : '创建区域已成功。修正后，只补发那条组件更新。'}
+              ? '批次模式在临时处理器中校验整组消息。修正后会重新校验整个批次。'
+              : '逐条发送时，已创建的区域会保留。修正后只补发组件更新。'}
           </p>
           {result.state === 'error' && (
             <div className="retry-diagnostic text-sm" data-result="error">

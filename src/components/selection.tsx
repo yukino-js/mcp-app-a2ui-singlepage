@@ -72,23 +72,23 @@ export function FamiliarUiShowcase() {
 const scenarios = [
   {
     id: 'map',
-    label: '把现成地图放进第三方聊天',
+    label: '第三方聊天中的路线地图',
     outcome: 'MCP Apps',
-    detail: '地图已经有网页实现。把网页和查路线的工具关联起来，由支持 MCP Apps 的聊天客户端打开。',
-    check: '验证容器尺寸、权限和网络策略。工具同时提供可读的文字结果。',
+    detail: '路线工具关联已有的地图网页，支持 MCP Apps 的聊天客户端负责加载。',
+    check: '接入时需核对宿主的容器尺寸、权限和网络策略。工具也可以提供可独立阅读的文字结果。',
     symbol: 'map',
   },
   {
     id: 'expense',
-    label: '按缺项给报销单补字段',
+    label: '报销单的资料补录',
     outcome: 'A2UI',
     detail: '智能体决定这张单据要补哪些字段。Web 和移动端用各自的组件显示同一份布局描述。',
-    check: '确认各端都有对应组件，并设计生成失败时的回退。',
+    check: '跨端使用依赖各端的组件覆盖，也需要考虑生成失败时的回退方式。',
     symbol: 'layers',
   },
   {
     id: 'payment',
-    label: '核对收款方和金额后付款',
+    label: '付款前的收款方与金额确认',
     outcome: '固定界面',
     detail: '前端固定展示必须核对的信息。智能体可以准备单据，业务服务负责验证和执行扣款。',
     check: '服务端校验授权，并防止重复提交触发重复扣款。',
@@ -96,10 +96,10 @@ const scenarios = [
   },
   {
     id: 'travel',
-    label: '差旅审批表单里嵌入路线地图',
+    label: '带路线地图的差旅审批表单',
     outcome: 'A2UI + MCP Apps',
     detail: '用 A2UI 组合审批字段，让支持 MCP Apps 的容器打开复杂地图。',
-    check: '约定审批状态由谁维护，以及地图不可用时如何查看路线。',
+    check: '集成时需要明确审批状态的归属，以及地图不可用时的路线查看方式。',
     symbol: 'workflow',
   },
 ]

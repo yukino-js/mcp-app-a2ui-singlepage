@@ -30,7 +30,7 @@ function Cover({ onStart, onDemo }: { onStart: () => void; onDemo: () => void })
             <span className="cover-cross">×</span> A2UI
           </span>
         </h1>
-        <p className="cover-tagline">从工具到界面</p>
+        <p className="cover-tagline">对话中的工具视图与组件渲染</p>
         <div className="cover-actions flex flex-wrap gap-2.5">
           <Button size="lg" onClick={onStart}>
             开始演示 <Icon name="arrow-right" size={17} />
