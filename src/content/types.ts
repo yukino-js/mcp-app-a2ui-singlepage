@@ -7,7 +7,7 @@ export type Visual =
   | { kind: 'code'; label: string; language?: 'json' | 'typescript'; code: string; items: Point[] }
   | { kind: 'table'; headers: string[]; rows: string[][] }
   | { kind: 'references'; groups: { title: string; sources: string[] }[] }
-  | { kind: 'familiar' | 'lab' | 'retry' | 'selector' }
+  | { kind: 'familiar' | 'lab' | 'retry' | 'selector' | 'a2ui-overview' }
 
 export interface Slide {
   id: string

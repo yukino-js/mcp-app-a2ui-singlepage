@@ -416,6 +416,35 @@ kbd {
   @apply shrink-0;
 }
 
+.a2ui-overview {
+  @apply grid grid-cols-1 gap-3 min-[721px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)];
+}
+.a2ui-overview h2 {
+  @apply text-[clamp(16px,1.55vw,24px)] font-semibold;
+}
+.a2ui-overview p,
+.a2ui-overview li {
+  @apply text-[clamp(14px,1.2vw,19px)] leading-relaxed text-muted-foreground;
+}
+.a2ui-overview-catalog {
+  @apply space-y-1 rounded-[13px] border border-border bg-accent px-4 py-3 text-accent-foreground min-[721px]:col-span-3;
+}
+.a2ui-overview-role {
+  @apply min-w-0 gap-2 rounded-[13px] border border-border px-4 py-3 shadow-none;
+}
+.a2ui-overview-role ul {
+  @apply grid gap-1 border-t border-border pt-2;
+}
+.a2ui-overview-messages {
+  @apply grid content-center gap-2 px-2 text-center;
+}
+.a2ui-overview-messages p {
+  @apply flex items-center justify-center gap-2;
+}
+.a2ui-overview-messages svg {
+  @apply shrink-0 rotate-90 text-accent-foreground min-[721px]:rotate-0;
+}
+
 .points {
   @apply grid list-none min-w-0 gap-[13px] p-0;
 }

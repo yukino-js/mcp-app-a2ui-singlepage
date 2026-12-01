@@ -118,6 +118,42 @@ function Points({ items, variant }: { items: Point[]; variant: 'cards' | 'flow' 
   )
 }
 
+function A2uiOverview() {
+  return (
+    <div className="a2ui-overview">
+      <section className="a2ui-overview-catalog">
+        <h2>Catalog · 共享组件目录</h2>
+        <p>约定可用的组件、属性和函数。Agent 按目录生成，渲染器按目录实现。</p>
+      </section>
+      <Card className="a2ui-overview-role">
+        <h2>Agent</h2>
+        <p>根据任务决定需要哪些组件、如何排列以及显示什么数据。</p>
+      </Card>
+      <section className="a2ui-overview-messages">
+        <h2>A2UI JSON 消息</h2>
+        <p>
+          <Icon name="arrow-right" size={19} />
+          <span>Agent 下发界面与更新</span>
+        </p>
+        <p>
+          <Icon name="arrow-left" size={19} />
+          <span>
+            前端回传 <code>action</code>
+          </span>
+        </p>
+      </section>
+      <Card className="a2ui-overview-role">
+        <h2>前端渲染器</h2>
+        <p>用本地组件渲染 Surface（界面区域）。</p>
+        <ul>
+          <li>组件树 · 界面结构</li>
+          <li>数据模型 · 绑定的值</li>
+        </ul>
+      </Card>
+    </div>
+  )
+}
+
 function VisualBody({ visual }: { visual: Visual }) {
   switch (visual.kind) {
     case 'cards':
@@ -183,6 +219,8 @@ function VisualBody({ visual }: { visual: Visual }) {
       return <FamiliarUiShowcase />
     case 'lab':
       return <A2uiLab />
+    case 'a2ui-overview':
+      return <A2uiOverview />
     case 'retry':
       return <RetryLab />
     case 'selector':

@@ -3,24 +3,14 @@ import { chapterSlides } from './types'
 export const a2ui = chapterSlides('a2ui', [
   {
     id: 'a2ui-architecture',
-    title: 'A2UI 的界面描述与渲染',
-    summary: '在差旅审批卡片中，前端提供组件，智能体用 JSON 描述本次审批需要的布局和数据。',
-    visual: {
-      kind: 'flow',
-      items: [
-        ['组件目录（Catalog）', '前端在 Catalog 中定义可用组件及其支持的属性。'],
-        ['布局与初始数据', '智能体描述标题、预算输入框和确认按钮的排列方式，并提供初始预算。'],
-        [
-          '本地组件渲染',
-          '渲染器按名称查找本地组件，将它们组合成可交互的界面区域。A2UI 称这个区域为 Surface。',
-        ],
-      ],
-    },
+    title: 'A2UI 总体结构',
+    visual: { kind: 'a2ui-overview' },
     notes: [
-      '类似 Formily 用 Schema 驱动本地表单组件，组件外观与交互细节均由前端掌控；区别在于 A2UI 面向流式对话，使用独立 Schema 并额外约定了 Surface 生命周期、局部数据更新与动作回传协议。',
+      '一个对话可以包含多个 Surface。渲染器按 surfaceId 把消息送到目标区域。组件定义和数据模型可以分别更新，已绑定的组件会随数据变化刷新。',
+      '用户触发配置好的动作后，渲染器可以随动作名称回传上下文。Agent 处理后可继续发消息更新同一个 Surface。v1.0 还定义了双向函数调用。',
       '这里统一使用 v1.0 消息。传输由应用选择，需满足有序分帧，并提供交互所需的回程与元数据通道。',
     ],
-    sources: ['a2ui', 'v1', 'catalogs'],
+    sources: ['a2uiOverview', 'catalogs', 'messages'],
   },
   {
     id: 'a2ui-messages',

@@ -31,6 +31,7 @@ export const sources: Record<string, { label: string; url: string }> = {
   },
   agyMcp: { label: 'Antigravity MCP 与 UI 文档', url: 'https://antigravity.google/docs/mcp' },
   a2ui: { label: 'A2UI 仓库', url: a2ui },
+  a2uiOverview: { label: 'A2UI 工作原理', url: a2uiSite + '/concepts/overview/' },
   v1: {
     label: 'A2UI v1.0 规范',
     url: a2ui + '/blob/main/specification/v1_0/docs/a2ui_protocol.md',
