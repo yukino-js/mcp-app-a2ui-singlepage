@@ -37,7 +37,7 @@
   --radius-xl: 16px;
 }
 
-:root {
+:root[data-theme='dark'] {
   color-scheme: dark;
   --shell: #14111d;
   --sidebar: #1b1727;
@@ -67,7 +67,7 @@
   --status-pending: #85779c;
 }
 
-:root[data-theme='light'] {
+:root {
   color-scheme: light;
   --shell: #f7f3fa;
   --sidebar: #fdfbff;

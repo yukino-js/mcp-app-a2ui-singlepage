@@ -28,9 +28,9 @@ const storageKey = 'generative-ui-deck-theme'
 
 function initialTheme(): Theme {
   try {
-    return localStorage.getItem(storageKey) === 'light' ? 'light' : 'dark'
+    return localStorage.getItem(storageKey) === 'dark' ? 'dark' : 'light'
   } catch {
-    return 'dark'
+    return 'light'
   }
 }
 
