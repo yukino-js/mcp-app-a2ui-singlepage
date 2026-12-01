@@ -99,11 +99,14 @@ export function FamiliarUiShowcase() {
           <div className="familiar-demo">
             <div className="familiar-row">
               <Progress
-                className="familiar-progress"
+                className="familiar-progress familiar-meter"
                 value={doneCount}
                 max={todoTitles.length}
                 aria-label="任务完成进度"
               />
+              <span className="familiar-count mono">
+                {doneCount}/{todoTitles.length}
+              </span>
               <Button
                 size="xs"
                 variant="outline"
@@ -115,6 +118,8 @@ export function FamiliarUiShowcase() {
             <ul className="familiar-todos" aria-live="polite">
               {todoTitles.map((title, index) => {
                 const state = index < doneCount ? 'done' : index === doneCount ? 'active' : 'pending'
+                const statusText =
+                  state === 'done' ? 'done' : state === 'active' ? 'in_progress' : 'pending'
                 return (
                   <li key={title} data-state={state}>
                     <Icon
@@ -125,9 +130,10 @@ export function FamiliarUiShowcase() {
                             ? 'activity'
                             : 'chevron-right'
                       }
-                      size={14}
+                      size={15}
                     />
                     <span>{title}</span>
+                    <span className="todo-tag">{statusText}</span>
                   </li>
                 )
               })}
@@ -177,7 +183,12 @@ export function FamiliarUiShowcase() {
                 {overBudget > 0 ? `（超标 ¥${overBudget}）` : '（标准上限 ¥2,000 内）'}
               </motion.span>
             </div>
-            <Progress value={Math.min(estimate.total, 2800)} max={2800} aria-label="差旅预算试算占比" />
+            <Progress
+              className="familiar-meter"
+              value={Math.min(estimate.total, 2800)}
+              max={2800}
+              aria-label="差旅预算试算占比"
+            />
           </div>
           <pre className="familiar-wire">{`<iframe sandbox="allow-scripts"> <!-- 模型生成 HTML / SVG / JS --> </iframe>`}</pre>
           <p className="familiar-note">

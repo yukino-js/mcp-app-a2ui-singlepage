@@ -58,6 +58,13 @@
   --shadow: #0906117a;
   --code-bg: #1b1728;
   --error: #ffb7bf;
+  --status-track: #2c233f;
+  --status-bar: #8b6bc2;
+  --status-done: #a88fd8;
+  --status-done-bg: #2b2140;
+  --status-active: #d7c3fb;
+  --status-active-bg: #3e2d5e;
+  --status-pending: #85779c;
 }
 
 :root[data-theme='light'] {
@@ -81,6 +88,13 @@
   --shadow: #46286614;
   --code-bg: #fbf7fc;
   --error: #a73548;
+  --status-track: #eadff3;
+  --status-bar: #6b4c9a;
+  --status-done: #6b4c9a;
+  --status-done-bg: #f5eefb;
+  --status-active: #4c2f7a;
+  --status-active-bg: #e9dcf7;
+  --status-pending: #9080a1;
 }
 
 @layer base {
@@ -614,12 +628,15 @@ kbd {
 .familiar-demo {
   @apply grid gap-[9px] rounded-[9px] border border-border bg-background px-3 py-[11px];
 }
+.familiar-demo [data-slot='toggle-group-item'][aria-pressed='true'] {
+  @apply border-[color:color-mix(in_srgb,var(--status-bar)_48%,var(--border))] bg-[var(--status-active-bg)] font-semibold text-[var(--status-active)];
+}
 .scenario-result .familiar-prompt {
   @apply text-[13px] font-semibold text-foreground;
 }
 .scenario-result .familiar-status,
 .familiar-status {
-  @apply text-xs text-secondary-accent;
+  @apply text-xs font-medium text-secondary-accent;
 }
 .scenario-result .familiar-status[data-over],
 .familiar-status[data-over] {
@@ -628,17 +645,43 @@ kbd {
 .familiar-progress {
   @apply min-w-[120px] flex-1;
 }
+.familiar-meter [data-slot='progress-track'] {
+  @apply h-2 bg-[var(--status-track)] ring-1 ring-border ring-inset;
+}
+.familiar-meter [data-slot='progress-indicator'] {
+  @apply bg-[var(--status-bar)] transition-all duration-200;
+}
+.familiar-count {
+  @apply text-xs font-semibold text-muted-foreground;
+}
 .familiar-todos {
-  @apply m-0 grid list-none gap-[5px] p-0 text-[13px];
+  @apply m-0 grid list-none gap-1.5 p-0 text-[13px];
 }
 .familiar-todos li {
-  @apply flex items-center gap-[7px] text-muted-foreground;
+  @apply flex items-center gap-2 rounded-[7px] border border-transparent px-2.5 py-1.5 transition-colors;
 }
 .familiar-todos li[data-state='done'] {
-  @apply text-secondary-accent;
+  @apply border-[color:color-mix(in_srgb,var(--status-bar)_26%,var(--border))] bg-[var(--status-done-bg)] text-muted-foreground;
+}
+.familiar-todos li[data-state='done'] svg,
+.familiar-todos li[data-state='done'] .todo-tag {
+  @apply text-[var(--status-done)];
 }
 .familiar-todos li[data-state='active'] {
-  @apply font-semibold text-foreground;
+  @apply border-[color:color-mix(in_srgb,var(--status-bar)_55%,var(--border))] bg-[var(--status-active-bg)] font-semibold text-foreground;
+}
+.familiar-todos li[data-state='active'] svg,
+.familiar-todos li[data-state='active'] .todo-tag {
+  @apply text-[var(--status-active)];
+}
+.familiar-todos li[data-state='pending'] {
+  @apply text-[var(--status-pending)];
+}
+.familiar-todos li[data-state='pending'] .todo-tag {
+  @apply text-[var(--status-pending)];
+}
+.todo-tag {
+  @apply ml-auto font-mono text-[11px] font-medium;
 }
 .familiar-tokens {
   @apply justify-start;
@@ -651,7 +694,7 @@ kbd {
   @apply size-2 rounded-full;
 }
 .token-swatch.is-primary::before {
-  @apply bg-primary;
+  @apply bg-[var(--status-bar)];
 }
 .token-swatch.is-secondary::before {
   @apply bg-secondary-accent;
