@@ -573,8 +573,7 @@ kbd {
   @apply grid grid-cols-[minmax(0,1.5fr)_minmax(175px,1fr)] items-start gap-[clamp(13px,2vw,30px)];
 }
 .code-panel,
-.lab-output,
-.retry-report {
+.lab-output {
   @apply min-w-0 gap-0 overflow-hidden rounded-[12px] border border-border bg-code p-0 [box-shadow:none];
 }
 .panel-label {
@@ -631,8 +630,7 @@ kbd {
 }
 
 .selection-layout,
-.lab-layout,
-.retry-panes {
+.lab-layout {
   @apply grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-[clamp(12px,1.8vw,28px)];
 }
 .widget-controls {
@@ -666,8 +664,7 @@ kbd {
 .a2ui-caption {
   @apply inline-flex rounded-md bg-accent px-2.5 py-1.5 text-base font-semibold text-accent-foreground tabular-nums;
 }
-.lab-placeholder,
-.retry-report p {
+.lab-placeholder {
   @apply px-[13px] py-[11px] text-[13px] leading-[1.65] text-muted-foreground;
 }
 .lab-outbound {
@@ -840,15 +837,6 @@ kbd {
 .sheet-body {
   @apply px-[21px] pt-[17px] pb-[26px];
 }
-.retry-diagnostic {
-  @apply border-t border-border p-[13px] text-destructive;
-}
-.retry-diagnostic code {
-  @apply block wrap-anywhere;
-}
-.retry-diagnostic p {
-  @apply pt-[7px];
-}
 .notes-content h3 {
   @apply text-[17px] font-bold;
 }
@@ -1016,8 +1004,7 @@ kbd {
   }
   .split-layout,
   .selection-layout,
-  .lab-layout,
-  .retry-panes {
+  .lab-layout {
     @apply grid-cols-[minmax(0,1fr)];
   }
   .lab-layout {

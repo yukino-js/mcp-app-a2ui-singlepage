@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { A2uiSurface, type ReactCatalogComponent } from '@a2ui/react'
-import { MessageProcessor, type RendererErrorMessage, type SurfaceModel } from '@a2ui/web_core'
+import { MessageProcessor, type SurfaceModel } from '@a2ui/web_core'
 import { approvingLabel, travelCatalog } from './a2ui-catalog'
 import { CodeBlock } from './code-block'
 import { Icon } from './icons'
 import { Alert } from './ui/alert'
 import { Button } from './ui/button'
 import { Card } from './ui/card'
-import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group'
 
 const surfaceId = 'travel'
 const version = '1.0' as const
@@ -259,126 +258,6 @@ export function A2uiLab() {
         code={stringify(showApprovalReply ? approvalMessage : (lastSent?.message ?? create))}
         label={codeLabel}
       />
-    </div>
-  )
-}
-
-const invalidFrame = {
-  version,
-  updateComponents: { surfaceId, components: [{ id: 'root', component: 'Text', text: 680 }] },
-}
-const fixedFrame = {
-  version,
-  updateComponents: { surfaceId, components: [{ id: 'root', component: 'Text', text: '预算 ¥680' }] },
-}
-
-type RetryMode = 'batch' | 'stream'
-type RetryResult =
-  | { state: 'ready' | 'fixed' }
-  | { state: 'error'; error: RendererErrorMessage['error'] }
-
-function retryProcessor() {
-  return new MessageProcessor([travelCatalog], undefined, { reportErrorsOnly: true })
-}
-
-export function RetryLab() {
-  const [mode, setMode] = useState<RetryMode>('batch')
-  const [result, setResult] = useState<RetryResult>({ state: 'ready' })
-  const { state } = result
-  const streamProcessor = useRef<ReturnType<typeof retryProcessor> | null>(null)
-  useEffect(() => () => streamProcessor.current?.dispose(), [])
-
-  function reset(nextMode = mode) {
-    streamProcessor.current?.dispose()
-    streamProcessor.current = null
-    setMode(nextMode)
-    setResult({ state: 'ready' })
-  }
-
-  function runFrame(frame: typeof invalidFrame | typeof fixedFrame) {
-    if (mode === 'stream' && !streamProcessor.current) {
-      streamProcessor.current = retryProcessor()
-      streamProcessor.current.processMessagesWithErrors(create)
-    }
-    const processor = streamProcessor.current ?? retryProcessor()
-    const errors = processor.processMessagesWithErrors(streamProcessor.current ? frame : [create, frame])
-    if (!streamProcessor.current) processor.dispose()
-    const error = errors[0]?.error
-    setResult(error ? { state: 'error', error } : { state: 'fixed' })
-  }
-
-  const activeFrame = state === 'fixed' ? fixedFrame : invalidFrame
-  const displayedPayload = mode === 'batch' ? [create, activeFrame] : activeFrame
-  const codeLabel =
-    mode === 'batch'
-      ? state === 'fixed'
-        ? '已验证的完整批次'
-        : '待校验的完整批次'
-      : state === 'fixed'
-        ? '补发的修正消息'
-        : '待校验的组件更新'
-
-  return (
-    <div className="retry-layout">
-      <div className="widget-controls">
-        <ToggleGroup
-          size="sm"
-          variant="outline"
-          spacing={0}
-          aria-label="重试模式"
-          value={[mode]}
-          onValueChange={([next]) => {
-            if (next === 'batch' || next === 'stream') reset(next)
-          }}
-        >
-          <ToggleGroupItem value="batch">完整批次</ToggleGroupItem>
-          <ToggleGroupItem value="stream">逐条发送</ToggleGroupItem>
-        </ToggleGroup>
-        <Button
-          size="sm"
-          onClick={() =>
-            state === 'ready'
-              ? runFrame(invalidFrame)
-              : state === 'error'
-                ? runFrame(fixedFrame)
-                : reset()
-          }
-        >
-          {state === 'ready' ? '校验错误消息' : state === 'error' ? '把数字改成文字并重试' : '重新开始'}
-        </Button>
-      </div>
-      <div className="retry-panes">
-        <CodeBlock code={stringify(displayedPayload)} label={codeLabel} />
-        <Card className="retry-report" aria-live="polite">
-          <div className="panel-label">
-            <Icon name="shield" size={15} />
-            校验结果
-          </div>
-          <p>
-            {mode === 'batch'
-              ? '批次模式在临时处理器中校验整组消息。修正后会重新校验整个批次。'
-              : '逐条发送时，已创建的区域会保留。修正后只补发组件更新。'}
-          </p>
-          {result.state === 'error' && (
-            <div className="retry-diagnostic text-sm" data-result="error">
-              <code>{result.error.code}</code>
-              {'path' in result.error && <code>{result.error.path}</code>}
-              <p>
-                {result.error.code === 'VALIDATION_FAILED' && result.error.path === '/components/0/text'
-                  ? 'Text 的 text 属性收到了数字 680。这里可以用文字或数据绑定。'
-                  : result.error.message}
-              </p>
-            </div>
-          )}
-          {result.state === 'fixed' && (
-            <p data-result="fixed">
-              {mode === 'batch'
-                ? '校验通过。完整批次可以发布。'
-                : '校验通过。新组件已写入之前创建的区域。'}
-            </p>
-          )}
-        </Card>
-      </div>
     </div>
   )
 }

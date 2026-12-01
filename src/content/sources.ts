@@ -41,7 +41,6 @@ export const sources: Record<string, { label: string; url: string }> = {
   pointer: { label: 'RFC 6901 · JSON Pointer', url: 'https://www.rfc-editor.org/rfc/rfc6901' },
   catalogs: { label: 'A2UI 组件清单', url: a2uiSite + '/concepts/catalogs/' },
   actions: { label: 'A2UI 动作与函数', url: a2uiSite + '/concepts/actions-and-functions/' },
-  integration: { label: 'A2UI 智能体接入指南', url: a2uiSite + '/guides/agent-integration/' },
   a2uiMcp: { label: '通过 MCP 提供 A2UI 布局', url: a2uiSite + '/guides/a2ui-over-mcp/' },
   mcpInA2ui: { label: '在 A2UI 中嵌入 MCP Apps', url: a2uiSite + '/guides/mcp-apps-in-a2ui/' },
   processor: { label: '消息处理器源码', url: coreFiles + '/processing/message-processor.ts' },

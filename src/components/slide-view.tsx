@@ -3,7 +3,7 @@ import { Icon } from './icons'
 import { sources } from '../content/sources'
 import type { Point, Slide, Visual } from '../content/types'
 import { CodeBlock } from './code-block'
-import { A2uiLab, RetryLab } from './lab'
+import { A2uiLab } from './lab'
 import { FamiliarUiShowcase, ScenarioSelector } from './selection'
 import { Button } from './ui/button'
 import { Card } from './ui/card'
@@ -239,8 +239,6 @@ function VisualBody({ visual }: { visual: Visual }) {
       return <A2uiLab />
     case 'a2ui-overview':
       return <A2uiOverview />
-    case 'retry':
-      return <RetryLab />
     case 'selector':
       return <ScenarioSelector />
     case 'cover':
