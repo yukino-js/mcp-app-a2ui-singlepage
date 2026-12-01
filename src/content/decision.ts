@@ -33,7 +33,7 @@ export const decision = chapterSlides('decision', [
     visual: { kind: 'selector' },
     notes: [
       '这几个场景可以用来投票讨论。选型时可以先看界面的来源：路线地图已经有现成网页，报销表单的字段则取决于这次要补的资料。',
-      'MCP Apps 解决工具关联的网页如何进支持该扩展的聊天客户端。A2UI 解决智能体如何描述供宿主组件渲染的界面。分层设计允许两者用于同一个项目。',
+      'MCP Apps 解决工具关联的网页如何嵌入支持该扩展的聊天客户端。A2UI 解决智能体如何描述供宿主组件渲染的界面。分层设计允许两者用于同一个项目。',
       '如果通过 MCP 传输 A2UI JSON，消费端仍得实现 A2UI 渲染和对应 Catalog。MCP Apps 对 HTML 的支持本身不提供这层能力。',
     ],
     sources: ['mcpOverview', 'mcpInA2ui', 'a2uiMcp'],
