@@ -6,6 +6,7 @@ export type Visual =
   | { kind: 'flow'; items: Point[] }
   | { kind: 'code'; label: string; language?: 'json' | 'typescript'; code: string; items: Point[] }
   | { kind: 'table'; headers: string[]; rows: string[][] }
+  | { kind: 'references'; groups: { title: string; sources: string[] }[] }
   | { kind: 'familiar' | 'lab' | 'retry' | 'selector' }
 
 export interface Slide {

@@ -390,12 +390,30 @@ kbd {
   @apply flex flex-wrap items-center gap-x-3 gap-y-[7px] pt-[3px] text-[11px] text-faint;
 }
 .slide-sources a,
-.notes-sources a {
+.notes-sources a,
+.reference-groups a {
   @apply inline-flex w-fit items-center gap-1 text-muted-foreground underline decoration-border underline-offset-[3px];
 }
 .slide-sources a:hover,
-.notes-sources a:hover {
+.notes-sources a:hover,
+.reference-groups a:hover {
   @apply text-accent-foreground decoration-accent-foreground;
+}
+
+.reference-groups {
+  @apply grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2;
+}
+.reference-groups section {
+  @apply border-t border-border pt-3;
+}
+.reference-groups h2 {
+  @apply mb-2 text-[clamp(16px,1.55vw,24px)] font-semibold;
+}
+.reference-groups ul {
+  @apply grid gap-2 text-[clamp(14px,1.2vw,19px)];
+}
+.reference-groups a svg {
+  @apply shrink-0;
 }
 
 .points {

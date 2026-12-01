@@ -162,6 +162,23 @@ function VisualBody({ visual }: { visual: Visual }) {
           </TableBody>
         </Table>
       )
+    case 'references':
+      return (
+        <div className="reference-groups">
+          {visual.groups.map(({ title, sources }) => (
+            <section key={title}>
+              <h2>{title}</h2>
+              <ul>
+                {sources.map((id) => (
+                  <li key={id}>
+                    <SourceLink id={id} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )
     case 'familiar':
       return <FamiliarUiShowcase />
     case 'lab':

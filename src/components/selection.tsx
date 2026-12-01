@@ -7,22 +7,16 @@ import { Progress } from './ui/progress'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group'
 
-const todoTitles = ['核对上海→杭州行程单', '比对差旅住宿标准', '提交部门主管审批'] as const
-const dayOptions = [
-  { days: '2', total: 1160 },
-  { days: '4', total: 1880 },
-  { days: '6', total: 2600 },
-] as const
+const todoTitles = ['定位构建失败原因', '修复配置', '重新运行构建'] as const
+const speeds = ['2', '4', '6'] as const
 
 export function FamiliarUiShowcase() {
-  const [answer, setAnswer] = useState('高铁二等座')
+  const [answer, setAnswer] = useState('仅运行失败用例')
   const [doneCount, setDoneCount] = useState(1)
-  const [days, setDays] = useState('4')
+  const [speed, setSpeed] = useState('4')
   const [placement, setPlacement] = useState<'inline' | 'pane'>('inline')
   const reducedMotion = useReducedMotion()
-
-  const estimate = dayOptions.find((item) => item.days === days) ?? dayOptions[1]
-  const overBudget = estimate.total - 2000
+  const distance = Number(speed) * 5
 
   return (
     <Tabs defaultValue="question" className="selection-layout" orientation="vertical">
@@ -64,20 +58,20 @@ export function FamiliarUiShowcase() {
             <span className="familiar-hosts">Claude Code · Cursor · Antigravity</span>
           </div>
           <div className="familiar-demo">
-            <p className="familiar-prompt">差旅去程偏好哪一档？</p>
+            <p className="familiar-prompt">要运行哪些测试？</p>
             <ToggleGroup
               size="sm"
               variant="outline"
               spacing={1}
-              aria-label="差旅去程偏好"
+              aria-label="测试范围"
               value={[answer]}
               onValueChange={([next]) => {
                 if (next) setAnswer(next)
               }}
             >
-              <ToggleGroupItem value="高铁二等座">高铁二等座</ToggleGroupItem>
-              <ToggleGroupItem value="晚班经济舱">晚班经济舱</ToggleGroupItem>
-              <ToggleGroupItem value="改线上参会">改线上参会</ToggleGroupItem>
+              <ToggleGroupItem value="仅运行失败用例">仅运行失败用例</ToggleGroupItem>
+              <ToggleGroupItem value="运行全部用例">运行全部用例</ToggleGroupItem>
+              <ToggleGroupItem value="暂不运行">暂不运行</ToggleGroupItem>
             </ToggleGroup>
             <p className="familiar-status mono" aria-live="polite">
               工具返回："{answer}"
@@ -158,36 +152,34 @@ export function FamiliarUiShowcase() {
                 size="sm"
                 variant="outline"
                 spacing={0}
-                aria-label="出差天数"
-                value={[days]}
+                aria-label="匀速运动的速度"
+                value={[speed]}
                 onValueChange={([next]) => {
-                  if (next) setDays(next)
+                  if (next) setSpeed(next)
                 }}
               >
-                {dayOptions.map((item) => (
-                  <ToggleGroupItem key={item.days} value={item.days}>
-                    {item.days} 天
+                {speeds.map((option) => (
+                  <ToggleGroupItem key={option} value={option}>
+                    {option} 米/秒
                   </ToggleGroupItem>
                 ))}
               </ToggleGroup>
               <motion.span
-                key={estimate.days}
+                key={speed}
                 initial={reducedMotion ? false : { opacity: 0.35, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.18 }}
                 className="familiar-status mono"
-                data-over={overBudget > 0 || undefined}
                 aria-live="polite"
               >
-                ¥{estimate.total.toLocaleString('en-US')}{' '}
-                {overBudget > 0 ? `（超标 ¥${overBudget}）` : '（标准上限 ¥2,000 内）'}
+                5 秒走过 {distance} 米
               </motion.span>
             </div>
             <Progress
               className="familiar-meter"
-              value={Math.min(estimate.total, 2800)}
-              max={2800}
-              aria-label="差旅预算试算占比"
+              value={distance}
+              max={30}
+              aria-label="5 秒内走过的距离，标尺上限 30 米"
             />
           </div>
           <pre className="familiar-wire">{`<iframe sandbox="allow-scripts"> <!-- 模型生成 HTML / SVG / JS --> </iframe>`}</pre>
@@ -227,7 +219,7 @@ export function FamiliarUiShowcase() {
               </span>
             </div>
           </div>
-          <pre className="familiar-wire">{`<agent-embed src="file:///.../budget-widget.html"></agent-embed>`}</pre>
+          <pre className="familiar-wire">{`<agent-embed src="file:///.../build-report.html"></agent-embed>`}</pre>
           <p className="familiar-note">
             模型生成自包含 HTML 文件；沙箱 CSP 默认拦截外链 CDN，由宿主注入语义 CSS 变量同步主题。
           </p>
@@ -239,28 +231,36 @@ export function FamiliarUiShowcase() {
 
 const scenarios = [
   {
+    id: 'payment',
+    label: '付款前的收款方与金额确认',
+    outcome: '固定模板',
+    detail: '前端固定展示必须核对的信息。智能体可以准备单据，业务服务负责验证和执行扣款。',
+    check: '服务端校验授权，并防止重复提交触发重复扣款。',
+    symbol: 'shield',
+  },
+  {
+    id: 'expense',
+    label: '报销单的资料补录',
+    outcome: '声明式组件树（A2UI）',
+    detail: '智能体决定这张单据要补哪些字段。Web 和移动端用各自的组件显示同一份布局描述。',
+    check: '跨端使用依赖各端的组件覆盖，也需要考虑生成失败时的回退方式。',
+    symbol: 'layers',
+  },
+  {
+    id: 'explore',
+    label: '交互式数学图解',
+    outcome: '实时生成网页',
+    detail: '根据当前问题即时生成带参数控件的图解，让读者边调参数边观察结果。',
+    check: '网页在沙箱中运行。验证图解的计算结果，并考虑即时生成的等待时间。',
+    symbol: 'sliders',
+  },
+  {
     id: 'map',
     label: '第三方聊天中的路线地图',
     outcome: 'MCP Apps',
     detail: '路线工具关联已有的地图网页，支持 MCP Apps 的聊天客户端负责加载。',
     check: '接入时需核对宿主的容器尺寸、权限和网络策略。工具也可以提供可独立阅读的文字结果。',
     symbol: 'map',
-  },
-  {
-    id: 'expense',
-    label: '报销单的资料补录',
-    outcome: 'A2UI',
-    detail: '智能体决定这张单据要补哪些字段。Web 和移动端用各自的组件显示同一份布局描述。',
-    check: '跨端使用依赖各端的组件覆盖，也需要考虑生成失败时的回退方式。',
-    symbol: 'layers',
-  },
-  {
-    id: 'payment',
-    label: '付款前的收款方与金额确认',
-    outcome: '固定界面',
-    detail: '前端固定展示必须核对的信息。智能体可以准备单据，业务服务负责验证和执行扣款。',
-    check: '服务端校验授权，并防止重复提交触发重复扣款。',
-    symbol: 'shield',
   },
   {
     id: 'travel',
@@ -274,7 +274,7 @@ const scenarios = [
 
 export function ScenarioSelector() {
   return (
-    <Tabs defaultValue="map" className="selection-layout" orientation="vertical">
+    <Tabs defaultValue="payment" className="selection-layout" orientation="vertical">
       <TabsList variant="line" className="scenario-list" aria-label="选择业务场景">
         {scenarios.map(({ id, label }) => (
           <TabsTrigger value={id} key={id}>

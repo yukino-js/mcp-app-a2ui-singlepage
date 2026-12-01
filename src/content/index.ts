@@ -36,7 +36,6 @@ const movedSlides: Record<string, string> = {
   'a2ui-version': 'a2ui-messages',
   'react-binder': 'react-signals',
   'react-gaps': 'react-catalog',
-  references: 'technical-selection',
   comparison: 'technical-selection',
   composition: 'technical-selection',
   evaluation: 'a2ui-boundaries',
