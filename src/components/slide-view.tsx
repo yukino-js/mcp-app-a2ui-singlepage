@@ -122,34 +122,52 @@ function A2uiOverview() {
   return (
     <div className="a2ui-overview">
       <section className="a2ui-overview-catalog">
-        <h2>Catalog · 共享组件目录</h2>
-        <p>约定可用的组件、属性和函数。Agent 按目录生成，渲染器按目录实现。</p>
+        <Icon name="layers" size={21} />
+        <div>
+          <h2>
+            Catalog <span>共享组件目录</span>
+          </h2>
+          <p>约定双方可用的组件、属性和函数</p>
+        </div>
       </section>
-      <Card className="a2ui-overview-role">
+      <div className="a2ui-overview-branches" aria-hidden="true" />
+      <section className="a2ui-overview-role a2ui-overview-agent">
+        <Icon name="sparkles" size={23} />
         <h2>Agent</h2>
-        <p>根据任务决定需要哪些组件、如何排列以及显示什么数据。</p>
-      </Card>
+        <p>按任务生成布局和数据</p>
+      </section>
       <section className="a2ui-overview-messages">
-        <h2>A2UI JSON 消息</h2>
-        <p>
-          <Icon name="arrow-right" size={19} />
-          <span>Agent 下发界面与更新</span>
+        <p className="a2ui-overview-outbound">
+          <span>
+            下发界面与更新 <code>JSON</code>
+          </span>
+          <span className="a2ui-overview-arrow" aria-hidden="true">
+            <Icon name="chevron-right" size={16} />
+          </span>
         </p>
         <p>
-          <Icon name="arrow-left" size={19} />
           <span>
-            前端回传 <code>action</code>
+            回传用户动作 <code>action</code>
+          </span>
+          <span className="a2ui-overview-arrow a2ui-overview-return" aria-hidden="true">
+            <Icon name="chevron-left" size={16} />
           </span>
         </p>
       </section>
-      <Card className="a2ui-overview-role">
+      <section className="a2ui-overview-role a2ui-overview-renderer">
+        <Icon name="panels" size={23} />
         <h2>前端渲染器</h2>
-        <p>用本地组件渲染 Surface（界面区域）。</p>
-        <ul>
-          <li>组件树 · 界面结构</li>
-          <li>数据模型 · 绑定的值</li>
-        </ul>
-      </Card>
+        <p>用本地组件渲染界面</p>
+        <div className="a2ui-overview-surface">
+          <h3>
+            Surface <span>界面区域</span>
+          </h3>
+          <ul>
+            <li>组件树</li>
+            <li>数据模型</li>
+          </ul>
+        </div>
+      </section>
     </div>
   )
 }

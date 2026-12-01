@@ -417,32 +417,98 @@ kbd {
 }
 
 .a2ui-overview {
-  @apply grid grid-cols-1 gap-3 min-[721px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)];
+  @apply mx-auto grid w-full max-w-[1120px] items-start justify-items-stretch min-[721px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)];
 }
 .a2ui-overview h2 {
-  @apply text-[clamp(16px,1.55vw,24px)] font-semibold;
+  @apply text-[clamp(18px,2vw,30px)] leading-tight font-semibold;
 }
-.a2ui-overview p,
-.a2ui-overview li {
-  @apply text-[clamp(14px,1.2vw,19px)] leading-relaxed text-muted-foreground;
+.a2ui-overview p {
+  @apply text-[clamp(14px,1.28vw,19px)] leading-relaxed text-muted-foreground;
 }
 .a2ui-overview-catalog {
-  @apply space-y-1 rounded-[13px] border border-border bg-accent px-4 py-3 text-accent-foreground min-[721px]:col-span-3;
+  @apply flex w-fit items-center gap-3 justify-self-center rounded-xl border border-border bg-accent px-4 py-3 min-[721px]:col-span-3 min-[721px]:px-6;
+}
+.a2ui-overview-catalog > svg {
+  @apply shrink-0 text-accent-foreground;
+}
+.a2ui-overview-catalog h2,
+.a2ui-overview-surface h3 {
+  @apply flex flex-wrap items-baseline gap-x-2;
+}
+.a2ui-overview-catalog h2 {
+  @apply font-mono text-[clamp(16px,1.55vw,23px)];
+}
+.a2ui-overview-catalog h2 span,
+.a2ui-overview-surface h3 span {
+  @apply font-sans text-sm font-medium text-muted-foreground;
+}
+.a2ui-overview-branches {
+  @apply relative col-span-3 mx-[16.6667%] hidden h-10 min-[721px]:block;
+}
+.a2ui-overview-branches::before {
+  @apply absolute top-0 left-1/2 h-1/2 border-l border-border content-[''];
+}
+.a2ui-overview-branches::after {
+  @apply absolute inset-x-0 bottom-0 h-1/2 rounded-t-md border-x border-t border-border content-[''];
 }
 .a2ui-overview-role {
-  @apply min-w-0 gap-2 rounded-[13px] border border-border px-4 py-3 shadow-none;
+  @apply min-w-0 rounded-xl border border-border bg-card p-[clamp(14px,2vw,28px)];
 }
-.a2ui-overview-role ul {
-  @apply grid gap-1 border-t border-border pt-2;
+.a2ui-overview-role > svg {
+  @apply mb-3 text-accent-foreground;
+}
+.a2ui-overview-role > p {
+  @apply mt-1;
+}
+.a2ui-overview-agent {
+  @apply mt-4 min-[721px]:mt-0;
+}
+.a2ui-overview-surface {
+  @apply mt-4 border-t border-border pt-3;
+}
+.a2ui-overview-surface h3 {
+  @apply font-mono text-base font-semibold;
+}
+.a2ui-overview-surface ul {
+  @apply mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground;
+}
+.a2ui-overview-surface li::before {
+  @apply mr-1.5 text-accent-foreground content-['·'];
 }
 .a2ui-overview-messages {
-  @apply grid content-center gap-2 px-2 text-center;
+  @apply grid gap-1.5 px-3 py-3 min-[721px]:gap-2 min-[721px]:pt-8;
 }
 .a2ui-overview-messages p {
-  @apply flex items-center justify-center gap-2;
+  @apply grid gap-1 text-center;
 }
-.a2ui-overview-messages svg {
-  @apply shrink-0 rotate-90 text-accent-foreground min-[721px]:rotate-0;
+.a2ui-overview-messages code {
+  @apply font-mono text-[0.85em] text-accent-foreground;
+}
+.a2ui-overview-messages .a2ui-overview-outbound {
+  @apply font-medium text-accent-foreground;
+}
+.a2ui-overview-arrow {
+  @apply relative hidden h-4 w-full items-center justify-end text-accent-foreground min-[721px]:flex;
+}
+.a2ui-overview-arrow::before {
+  @apply absolute inset-x-1 top-1/2 border-t border-current content-[''];
+}
+.a2ui-overview-return {
+  @apply justify-start text-muted-foreground;
+}
+.a2ui-overview-return::before {
+  @apply border-dashed;
+}
+@media (max-width: 720px) {
+  .a2ui-overview-messages p {
+    @apply flex flex-row-reverse items-center justify-end gap-2;
+  }
+  .a2ui-overview-arrow {
+    @apply flex w-auto rotate-90;
+  }
+  .a2ui-overview-arrow::before {
+    @apply hidden;
+  }
 }
 
 .points {
