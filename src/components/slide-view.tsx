@@ -25,12 +25,12 @@ function Cover({ onStart, onDemo }: { onStart: () => void; onDemo: () => void })
     <div className="cover-grid">
       <div className="cover-copy">
         <h1 id="slide-heading" tabIndex={-1}>
-          <span className="cover-line">MCP Apps</span>
+          <span className="cover-line">Generative UI</span>
           <span className="cover-line">
             <span className="cover-cross">×</span> A2UI
           </span>
         </h1>
-        <p className="cover-tagline">对话中的工具视图与组件渲染</p>
+        <p className="cover-tagline">对话中的生成式界面与组件渲染</p>
         <div className="cover-actions flex flex-wrap gap-2.5">
           <Button size="lg" onClick={onStart}>
             开始演示 <Icon name="arrow-right" size={17} />
@@ -47,11 +47,11 @@ function Cover({ onStart, onDemo }: { onStart: () => void; onDemo: () => void })
         <div className="visual-vertical"></div>
         <Card className="protocol-card protocol-mcp">
           <span className="protocol-icon">
-            <Icon name="box" size={24} />
+            <Icon name="sparkles" size={24} />
           </span>
           <div>
-            <strong>MCP Apps</strong>
-            <small>Tool → HTML View</small>
+            <strong>Generative UI</strong>
+            <small>Prompt → Interactive UI</small>
           </div>
           <span className="protocol-arrow">
             <Icon name="arrow-up-right" size={17} />
@@ -79,12 +79,12 @@ function Cover({ onStart, onDemo }: { onStart: () => void; onDemo: () => void })
       </div>
       <div className="cover-baselines">
         <span>
-          <Icon name="box" size={15} />
-          MCP Apps Stable · 2026-01-26
-        </span>
-        <span>
           <Icon name="layers" size={15} />
           A2UI v1.0 · @a2ui/react 0.16.1
+        </span>
+        <span>
+          <Icon name="box" size={15} />
+          MCP Apps Stable · 2026-01-26
         </span>
       </div>
     </div>

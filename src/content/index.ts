@@ -1,6 +1,5 @@
 import { opening } from './opening'
 import { generative } from './generative'
-import { mcp } from './mcp'
 import { a2ui } from './a2ui'
 import { reactSlides } from './react'
 import { decision } from './decision'
@@ -9,13 +8,12 @@ import type { Chapter } from './types'
 const chapters: { id: Chapter; label: string; icon: string }[] = [
   { id: 'start', label: '封面', icon: 'layout-grid' },
   { id: 'gen', label: '生成式 UI', icon: 'sparkles' },
-  { id: 'mcp', label: 'MCP Apps', icon: 'box' },
   { id: 'a2ui', label: 'A2UI', icon: 'layers' },
   { id: 'react', label: 'React 渲染器', icon: 'workflow' },
   { id: 'decision', label: '场景与选型', icon: 'git-compare-arrows' },
 ]
 
-export const slides = [...opening, ...generative, ...mcp, ...a2ui, ...reactSlides, ...decision]
+export const slides = [...opening, ...generative, ...a2ui, ...reactSlides, ...decision]
 export const toc = chapters.map((chapter) => ({
   ...chapter,
   slides: slides.filter((slide) => slide.chapter === chapter.id),
@@ -27,9 +25,10 @@ const movedSlides: Record<string, string> = {
   'mcp-view-sdk': 'mcp-architecture',
   'mcp-data': 'mcp-architecture',
   'mcp-host-routing': 'mcp-architecture',
-  'mcp-sandbox': 'mcp-scenarios',
-  'mcp-version': 'mcp-scenarios',
-  'mcp-open-issues': 'mcp-scenarios',
+  'mcp-sandbox': 'mcp-architecture',
+  'mcp-version': 'mcp-architecture',
+  'mcp-open-issues': 'mcp-architecture',
+  'mcp-scenarios': 'mcp-architecture',
   'gen-study': 'generative-ui',
   'two-contracts': 'technical-selection',
   'a2ui-catalog': 'react-catalog',

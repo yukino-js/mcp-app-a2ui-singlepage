@@ -1,5 +1,5 @@
 export type Point = [title: string, body: string, icon?: string]
-export type Chapter = 'start' | 'gen' | 'mcp' | 'a2ui' | 'react' | 'decision'
+export type Chapter = 'start' | 'gen' | 'a2ui' | 'react' | 'decision'
 export type Visual =
   | { kind: 'cover' }
   | { kind: 'cards'; items: Point[] }
