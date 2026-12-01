@@ -25,6 +25,11 @@ export const sources: Record<string, { label: string; url: string }> = {
   },
   gen: { label: 'Generative UI 项目演示', url: 'https://generativeui.github.io/' },
   paper: { label: 'Generative UI 论文', url: 'https://arxiv.org/html/2604.09577v1' },
+  openaiVisualize: {
+    label: 'ChatGPT 交互式可视化',
+    url: 'https://openai.com/index/new-ways-to-learn-math-and-science-in-chatgpt/',
+  },
+  agyMcp: { label: 'Antigravity MCP 与 UI 文档', url: 'https://antigravity.google/docs/mcp' },
   a2ui: { label: 'A2UI 仓库', url: a2ui },
   v1: {
     label: 'A2UI v1.0 规范',

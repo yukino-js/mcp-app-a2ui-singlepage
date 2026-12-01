@@ -8,14 +8,14 @@ import type { Chapter } from './types'
 
 const chapters: { id: Chapter; label: string; icon: string }[] = [
   { id: 'start', label: '封面', icon: 'layout-grid' },
-  { id: 'mcp', label: 'MCP Apps', icon: 'box' },
   { id: 'gen', label: '生成式 UI', icon: 'sparkles' },
-  { id: 'a2ui', label: 'A2UI 入门', icon: 'layers' },
+  { id: 'mcp', label: 'MCP Apps', icon: 'box' },
+  { id: 'a2ui', label: 'A2UI', icon: 'layers' },
   { id: 'react', label: 'React 渲染器', icon: 'workflow' },
   { id: 'decision', label: '场景与选型', icon: 'git-compare-arrows' },
 ]
 
-export const slides = [...opening, ...mcp, ...generative, ...a2ui, ...reactSlides, ...decision]
+export const slides = [...opening, ...generative, ...mcp, ...a2ui, ...reactSlides, ...decision]
 export const toc = chapters.map((chapter) => ({
   ...chapter,
   slides: slides.filter((slide) => slide.chapter === chapter.id),
@@ -31,7 +31,6 @@ const movedSlides: Record<string, string> = {
   'mcp-version': 'mcp-scenarios',
   'mcp-open-issues': 'mcp-scenarios',
   'gen-study': 'generative-ui',
-  'gen-output-shapes': 'generative-ui',
   'two-contracts': 'technical-selection',
   'a2ui-catalog': 'react-catalog',
   'a2ui-events': 'a2ui-action-wire',

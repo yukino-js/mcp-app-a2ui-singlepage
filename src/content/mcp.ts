@@ -4,6 +4,7 @@ export const mcp = chapterSlides('mcp', [
   {
     id: 'mcp-architecture',
     title: 'MCP Apps 的视图加载与工具调用',
+    nav: '视图加载与工具调用',
     summary: '查询差旅路线时，聊天客户端可以加载工具提供的地图，用户可以直接在对话中缩放查看。',
     visual: {
       kind: 'flow',
@@ -23,6 +24,7 @@ export const mcp = chapterSlides('mcp', [
   {
     id: 'mcp-scenarios',
     title: 'MCP Apps 的适用场景与宿主限制',
+    nav: '适用场景与宿主限制',
     visual: {
       kind: 'cards',
       items: [

@@ -591,8 +591,79 @@ kbd {
 .scenario-check svg {
   @apply text-secondary-accent;
 }
-.estimate-value {
-  @apply text-[clamp(24px,3vw,43px)] font-bold text-secondary-accent;
+.familiar-tab {
+  @apply inline-flex items-center gap-2;
+}
+.familiar-card {
+  @apply gap-2.5;
+}
+.familiar-header,
+.familiar-row,
+.familiar-tokens {
+  @apply flex flex-wrap items-center justify-between gap-x-3 gap-y-2;
+}
+.familiar-badge {
+  @apply inline-flex items-center rounded-[6px] border border-[color:color-mix(in_srgb,var(--accent)_36%,var(--border))] bg-accent px-[9px] py-[3px] text-xs font-[650] text-accent-foreground;
+}
+.familiar-badge.is-sandbox {
+  @apply border-[color:color-mix(in_srgb,var(--secondary-accent)_40%,var(--border))] bg-secondary text-secondary-accent;
+}
+.familiar-hosts {
+  @apply text-xs text-faint;
+}
+.familiar-demo {
+  @apply grid gap-[9px] rounded-[9px] border border-border bg-background px-3 py-[11px];
+}
+.scenario-result .familiar-prompt {
+  @apply text-[13px] font-semibold text-foreground;
+}
+.scenario-result .familiar-status,
+.familiar-status {
+  @apply text-xs text-secondary-accent;
+}
+.scenario-result .familiar-status[data-over],
+.familiar-status[data-over] {
+  @apply text-destructive;
+}
+.familiar-progress {
+  @apply min-w-[120px] flex-1;
+}
+.familiar-todos {
+  @apply m-0 grid list-none gap-[5px] p-0 text-[13px];
+}
+.familiar-todos li {
+  @apply flex items-center gap-[7px] text-muted-foreground;
+}
+.familiar-todos li[data-state='done'] {
+  @apply text-secondary-accent;
+}
+.familiar-todos li[data-state='active'] {
+  @apply font-semibold text-foreground;
+}
+.familiar-tokens {
+  @apply justify-start;
+}
+.token-swatch {
+  @apply inline-flex items-center gap-[5px] rounded-[5px] border border-border bg-secondary px-[7px] py-0.5 font-mono text-[11px] leading-[1.4] text-foreground;
+}
+.token-swatch::before {
+  content: '';
+  @apply size-2 rounded-full;
+}
+.token-swatch.is-primary::before {
+  @apply bg-primary;
+}
+.token-swatch.is-secondary::before {
+  @apply bg-secondary-accent;
+}
+.familiar-token-desc {
+  @apply text-xs text-muted-foreground;
+}
+.familiar-wire {
+  @apply m-0 overflow-x-auto rounded-[7px] border border-border bg-code px-2.5 py-2 font-mono text-[11.5px] leading-[1.5] text-foreground;
+}
+.familiar-note {
+  @apply m-0;
 }
 .notes-sources a {
   @apply text-[13px] wrap-anywhere;
