@@ -3,65 +3,73 @@ import { chapterSlides } from './types'
 export const reactSlides = chapterSlides('react', [
   {
     id: 'react-entry',
-    title: 'React 中的消息处理与 Surface 渲染',
+    title: 'React 中的消息处理与 Surface 挂载',
+    nav: '消息处理与挂载',
     visual: {
       kind: 'code',
-      label: 'React · 接入片段',
+      label: '@a2ui/react · 会话初始化与挂载',
       language: 'typescript',
-      code: `// 会话初始化
-const processor = new MessageProcessor([catalog])
-// 收到消息时使用同一个处理器
+      code: `// 1. 按会话创建消息处理器并注入组件目录
+const processor = new MessageProcessor([travelCatalog])
+
+// 2. 收到流式或增量消息时投递给同一实例
 processor.processMessages(messages)
 
-// React 渲染当前区域
+// 3. 按 surfaceId 取出模型并交给 React 渲染
 const surface = processor.model.getSurface("travel")
-return surface
-  ? <A2uiSurface surface={surface} />
-  : null`,
+return surface ? <A2uiSurface surface={surface} /> : null`,
       items: [
-        ['消息处理器更新模型', 'MessageProcessor 按消息修改组件定义或数据模型。', 'inbox'],
-        ['Surface 渲染', 'A2uiSurface 根据组件 ID 找到子节点，并用 Catalog 中的实现渲染。', 'layers'],
+        [
+          '会话级状态管理',
+          'MessageProcessor 校验消息并维护多个 SurfaceModel，宿主通过订阅生命周期事件增删卡片。',
+          'inbox',
+        ],
+        [
+          '声明式组件树挂载',
+          'A2uiSurface 在内部创建 NodeResolver，将扁平组件表解析为节点树并交由 Catalog 组件渲染。',
+          'layers',
+        ],
       ],
     },
     notes: [
-      '示例省略了 import 和生命周期管理。每个会话创建一个 processor。React 订阅 onSurfaceCreated 和 onSurfaceDeleted 来维护区域列表，在卸载时清理订阅和处理器。区域内部的数据更新由 A2uiSurface 处理。',
-      'A2uiSurface 为已提交的区域建立 NodeResolver。解析器把扁平组件表转成树，遇到尚未到达的子组件可先占位。',
+      '实际接入时通过 processor.onSurfaceCreated 与 onSurfaceDeleted 同步当前活跃的 Surface 列表，组件卸载时调用 processor.dispose() 释放订阅与挂起的 RPC 调用。',
+      'A2uiSurface 内部用 Web Component 宿主包装器配合 React Portal 管理无障碍属性（@accessibility）与子节点焦点关联，业务层只需挂载单个组件。',
     ],
-    sources: ['react', 'surface', 'resolver'],
+    sources: ['react', 'surface', 'processor'],
   },
   {
     id: 'react-resolution',
-    title: '组件结构与业务数据的更新',
+    title: '组件结构与业务数据的分治更新',
     nav: '结构与数据更新',
     visual: {
       kind: 'table',
-      headers: ['变更场景', '更新方式', '渲染结果'],
+      headers: ['变更场景', '下发消息', '前端解析与渲染行为'],
       rows: [
         [
-          '卡片新增说明',
+          '卡片新增说明节点',
           'updateComponents',
-          '组件列表和引用关系发生变化。NodeResolver 从 root 解析新增节点，React 渲染说明文字。',
+          '父容器引用关系变化，NodeResolver 为新增 ID 创建节点并挂载说明文本，其余已挂载节点保持原实例。',
         ],
         [
-          '预算从 680 变为 920',
+          '预算从 680 改为 920',
           'updateDataModel 写入 /budget',
-          '输入框和预览读取新的预算值，组件定义保持原样。手动编辑输入框也会写回同一路径。',
+          '组件树结构不变；绑定 /budget 的输入框与预览文本收到变更并刷新，用户手动输入也写回同一路径。',
         ],
         [
-          '审批状态更新',
+          '提交后审批状态流转',
           'updateDataModel 写入 /approval',
-          '确认按钮发出 action 后，业务侧先后向 /approval 写入「审批中…」与「已审批」，按钮随 @checks 联动禁用与恢复。',
+          '状态节点依次展示「审批中…」与「已审批」，确认按钮随 @checks 对 /approval/pending 的求值自动禁用与恢复。',
         ],
         [
-          '行程改签',
+          '差旅行程单独改签',
           'updateDataModel 写入 /itinerary',
-          '只更新行程。预算框和审批状态继续读取各自绑定的地址。',
+          '仅唤醒行程文本节点；用户先前修改过的预算与当前审批状态继续保留在 SurfaceModel 中。',
         ],
       ],
     },
     notes: [
-      '改签只更新行程，已编辑的预算仍保存在 SurfaceModel 中。布局定义与业务数据分别存储，节点通过绑定关系读取组件属性所需的数据。',
-      'React 订阅根节点来感知根结构变化，也在节点层订阅解析后的 props。子结构变化也可由父节点的 props 信号通知，不能把每次布局更新都等同于替换整个根节点。',
+      '传统整卡重生成方案在服务端改签时容易覆盖用户未提交的本地输入；A2UI 将组件定义（ComponentsModel）与业务数据（DataModel）解耦，按 JSON Pointer 局部合并。',
+      '只有根组件被替换或移除时才会触发 A2uiSurface 顶层重绘，常规字段与局部子节点变更均下沉到对应节点处理。',
     ],
     sources: ['resolver', 'surface', 'nodeView'],
   },
@@ -73,7 +81,7 @@ return surface
       '业务组件只接收普通 props；底层由 web_core 的路径级 Signal 追踪字段依赖，再经 useSyncExternalStore 桥接 React。',
     visual: {
       kind: 'code',
-      label: '@a2ui/react · 节点属性桥接（简化源码）',
+      label: '@a2ui/react · 节点属性订阅',
       language: 'typescript',
       code: `// 1. web_core 按路径更新数据模型
 surface.dataModel.set("/budget", "920")
@@ -113,37 +121,49 @@ const props = useSyncExternalStore(subscribe, snapshot)`,
   },
   {
     id: 'react-catalog',
-    title: 'TextField 与自定义 Input 的适配',
+    title: '将协议组件适配到自有设计系统',
+    nav: '自定义组件适配',
     visual: {
       kind: 'code',
-      label: 'React · 演示中的文本输入实现（简化）',
+      label: '@a2ui/react · TextField 组件适配',
       language: 'typescript',
       code: `const TextField = createComponentImplementation(
   TextFieldApi,
-  ({ props }) => (
-    <Input
-      value={props.value ?? ""}
-      onValueChange={props.setValue}
-    />
+  ({ props, accessibilityRef, validationErrorsRef }) => (
+    <div className="a2ui-field">
+      <Label>{props.label}</Label>
+      <Input
+        ref={accessibilityRef}
+        value={props.value ?? ""}
+        onValueChange={props.setValue}
+      />
+      {props.validationErrors?.length ? (
+        <p ref={validationErrorsRef}>{props.validationErrors[0]}</p>
+      ) : null}
+    </div>
   ),
 )`,
       items: [
         [
-          '输入控件',
-          '保留 TextField 在 Catalog 里的属性定义，用团队的 Input 处理显示、焦点和输入。',
+          '复用协议契约与自有控件',
+          '保留 TextFieldApi 的标准属性 Schema，内部替换为团队现有的 shadcn Input 与 Label 组件。',
           'component',
         ],
-        ['数据读写', '渲染器把解析出的值和 setValue 传给组件，Input 的输入事件写回原地址。', 'repeat'],
         [
-          '组件注册',
-          'MessageProcessor 使用注册了该实现的 Catalog。渲染器据此找到 TextField 对应的组件。',
-          'layers',
+          '自动注入读写与校验态',
+          'Binder 将 @path 解析为 value 与 setValue，将 @checks 汇总为 isValid 与 validationErrors 直接传入。',
+          'repeat',
+        ],
+        [
+          '无障碍引用透传',
+          '绑定 accessibilityRef 与 validationErrorsRef 后，SDK 自动关联 ARIA 标签与错误提示。',
+          'shield',
         ],
       ],
     },
     notes: [
-      '可在本项目的 a2ui-catalog.tsx 查看完整实现，包括 label、错误提示和 accessibilityRef。当前依赖通过项目的 pnpm 补丁暴露基础组件 API。新增自有组件时可以按官方 README 自行定义 API。',
-      '需要跨端时，每个目标端都要实现相应 Catalog 中的组件语义。上线前重点验证键盘、屏幕阅读器和不可信数据的属性约束。',
+      '完整实现见本项目 src/components/a2ui-catalog.tsx（通过 pnpm 补丁导出 web_core 的 v1 基础组件 API）。扩展业务专属组件时，只需用 Zod 定义 Schema 并注册进自定义 Catalog。',
+      '跨 Web 与移动端复用同一套 Agent 输出时，各端分别用本地组件库实现相同 Catalog ID 下的组件语义，并在上线前核对不可信输入与链接协议过滤（sanitizeMediaUrl）。',
     ],
     sources: ['react', 'adapter', 'catalogs'],
   },

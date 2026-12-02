@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { Icon } from './icons'
-import { sources } from '../content/sources'
+import { sources, type SourceId } from '../content/sources'
 import type { Point, Slide, Visual } from '../content/types'
 import { CodeBlock } from './code-block'
 import { A2uiLab } from './lab'
@@ -9,9 +9,8 @@ import { Button } from './ui/button'
 import { Card } from './ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table'
 
-export function SourceLink({ id }: { id: string }) {
+export function SourceLink({ id }: { id: SourceId }) {
   const source = sources[id]
-  if (!source) return null
   return (
     <a href={source.url} target="_blank" rel="noopener noreferrer">
       {source.label}
@@ -42,7 +41,7 @@ function Cover({ onStart, onDemo }: { onStart: () => void; onDemo: () => void })
       </div>
       <div className="cover-visual">
         <div className="visual-grid"></div>
-        <div className="visual-orbit orbit-one"></div>
+        <div className="visual-orbit"></div>
         <div className="visual-orbit orbit-two"></div>
         <div className="visual-vertical"></div>
         <Card className="protocol-card protocol-mcp">
@@ -119,53 +118,65 @@ function Points({ items, variant }: { items: Point[]; variant: 'cards' | 'flow' 
 function A2uiOverview() {
   return (
     <div className="a2ui-overview">
-      <section className="a2ui-overview-catalog">
-        <Icon name="layers" size={21} />
-        <div>
-          <h2>
-            Catalog <span>共享组件目录</span>
-          </h2>
-          <p>约定双方可用的组件、属性和函数</p>
+      <Card className="a2ui-overview-catalog">
+        <div className="point-mark" aria-hidden="true">
+          <Icon name="layers" size={21} />
         </div>
-      </section>
-      <div className="a2ui-overview-branches" aria-hidden="true" />
-      <section className="a2ui-overview-role a2ui-overview-agent">
-        <Icon name="sparkles" size={23} />
-        <h2>Agent</h2>
-        <p>按任务生成布局和数据</p>
-      </section>
-      <section className="a2ui-overview-messages">
-        <p className="a2ui-overview-outbound">
-          <span>
-            下发界面与更新 <code>JSON</code>
-          </span>
-          <span className="a2ui-overview-arrow" aria-hidden="true">
-            <Icon name="chevron-right" size={16} />
-          </span>
-        </p>
-        <p>
-          <span>
-            回传用户动作 <code>action</code>
-          </span>
-          <span className="a2ui-overview-arrow a2ui-overview-return" aria-hidden="true">
-            <Icon name="chevron-left" size={16} />
-          </span>
-        </p>
-      </section>
-      <section className="a2ui-overview-role a2ui-overview-renderer">
-        <Icon name="panels" size={23} />
-        <h2>前端渲染器</h2>
-        <p>用本地组件渲染界面</p>
-        <div className="a2ui-overview-surface">
-          <h3>
-            Surface <span>界面区域</span>
-          </h3>
+        <div className="min-w-0">
+          <h2>
+            <span className="mono">Catalog</span>
+            <span>共享组件目录</span>
+          </h2>
+          <p>约定双方可用的组件属性 Schema、受控函数（@call）与校验规则（@checks）</p>
+        </div>
+      </Card>
+      <Card className="a2ui-overview-role">
+        <div className="point-mark" aria-hidden="true">
+          <Icon name="sparkles" size={21} />
+        </div>
+        <h2>Agent 与业务服务</h2>
+        <p>在目录约束下按任务生成组件与初始数据，接收回传动作并推进业务状态。</p>
+        <div className="a2ui-overview-sub">
+          <h3>生成与服务端职责</h3>
           <ul>
-            <li>组件树</li>
-            <li>数据模型</li>
+            <li>按 Catalog Schema 受限生成</li>
+            <li>校验业务权限并幂等落库</li>
           </ul>
         </div>
-      </section>
+      </Card>
+      <div className="a2ui-overview-wire" aria-label="双向协议消息">
+        <div className="a2ui-wire-track is-outbound">
+          <div className="a2ui-wire-head">
+            <span>下发结构与数据</span>
+            <Icon name="arrow-right" size={15} />
+          </div>
+          <code>createSurface · update*</code>
+        </div>
+        <div className="a2ui-wire-track is-inbound">
+          <div className="a2ui-wire-head">
+            <Icon name="arrow-right" size={15} />
+            <span>回传交互与诊断</span>
+          </div>
+          <code>action · error</code>
+        </div>
+      </div>
+      <Card className="a2ui-overview-role">
+        <div className="point-mark" aria-hidden="true">
+          <Icon name="panels" size={21} />
+        </div>
+        <h2>宿主渲染器</h2>
+        <p>校验入站消息，映射为本地组件渲染，并在前端求值数据绑定与校验规则。</p>
+        <div className="a2ui-overview-sub">
+          <h3>
+            <span className="mono">Surface</span>
+            <span>按 surfaceId 隔离区域</span>
+          </h3>
+          <ul>
+            <li>扁平组件表（ID 引用与占位）</li>
+            <li>数据模型（路径级局部刷新）</li>
+          </ul>
+        </div>
+      </Card>
     </div>
   )
 }

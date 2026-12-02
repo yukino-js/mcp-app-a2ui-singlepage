@@ -8,7 +8,7 @@ import {
   type ReactElement,
 } from 'react'
 import { animate } from 'motion'
-import { Icon } from './components/icons'
+import { Icon, type IconName } from './components/icons'
 import { SlideView, SourceLink } from './components/slide-view'
 import { Button } from './components/ui/button'
 import { Item } from './components/ui/item'
@@ -59,7 +59,7 @@ function ToolbarButton({
   className = '',
   shortcut,
 }: {
-  symbol: string
+  symbol: IconName
   label: string
   onClick: () => void
   text?: boolean

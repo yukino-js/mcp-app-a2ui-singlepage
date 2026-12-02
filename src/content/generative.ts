@@ -18,10 +18,10 @@ export const generative = chapterSlides('gen', [
     id: 'gen-output-shapes',
     title: '生成式 UI 的三种实现形式',
     nav: '三种实现形式',
-    summary: '导读主线：先看清三类界面的边界与 MCP Apps 沙箱扩展，再重点拆解声明式组件树协议 A2UI。',
+    summary: '按「谁决定布局结构」与「运行在宿主还是沙箱」，对话界面可分为三类技术路线。',
     visual: {
       kind: 'table',
-      headers: ['实现形式', '常见实例与模型输出', '工程特点与协议定位'],
+      headers: ['实现形式', '典型实例与模型输出', '工程特点与适用定位'],
       rows: [
         [
           '固定模板',
@@ -31,51 +31,51 @@ export const generative = chapterSlides('gen', [
         [
           '实时生成网页',
           'ChatGPT Visualize、Antigravity Generative UI；模型当场编写自包含 HTML/CSS/JS 在沙箱运行。',
-          '表达自由度高，但整页生成慢且难接业务接口；工具化分发则演进为下一页的 MCP Apps。',
+          '表达自由度高，但整页生成耗时且难直接调用宿主业务接口；预打包分发后即演进为 MCP Apps。',
         ],
         [
           '声明式组件树',
-          'A2UI、json-render；模型在组件目录（Catalog）内描述结构与数据绑定，客户端用已有组件渲染。',
-          '兼顾按需组合、宿主统一视觉与跨端复用，是本次分享重点拆解的路线。',
+          'A2UI、json-render；模型在组件目录（Catalog）内描述结构与数据绑定，宿主用本地组件渲染。',
+          '兼顾按需动态组合、宿主原生视觉体验与跨端组件复用。',
         ],
       ],
     },
     notes: [
       'Google Research 的 Generative UI 论文对比了实时生成完整网页与纯文本/Markdown：人工盲测更偏好交互网页，但实验基于预缓存结果评分，单次 1–2 分钟的生成耗时未纳入得分。',
-      '当业务既不想每加一张卡片都改客户端发版，也不希望每次等待模型手写整页 HTML 时，声明式组件树与预构建沙箱网页就分别覆盖了对内组件编排与对外工具接入两个方向。',
+      '主线过渡：下一页先看把沙箱网页标准化给外部工具复用的 MCP Apps，随后重点拆解直接编排宿主本地组件的 A2UI。',
     ],
     sources: ['paper', 'gen', 'v1'],
   },
   {
     id: 'mcp-architecture',
-    title: 'MCP Apps 的原理与内置沙箱对比',
-    nav: 'MCP Apps 与内置沙箱',
+    title: 'MCP Apps 的原理与沙箱边界',
+    nav: 'MCP Apps 沙箱机制',
     summary:
-      'MCP Apps 同样使用跨域 iframe 与 postMessage 通信，但将沙箱内的网页从「模型临时手写」改为「工具预打包分发」。',
+      'MCP Apps 沿用跨域 iframe 与 postMessage 隔离模型，将沙箱网页从「模型临时手写」变为「工具预打包分发」。',
     visual: {
       kind: 'cards',
       items: [
         [
-          '基本原理：预置网页 + 宿主传话',
-          '工具同时返回文字摘要与提前打包的 HTML；聊天客户端在隔离 iframe 中打开页面，通过 postMessage 传入初始数据与主题。',
+          '预置网页 + 宿主桥接',
+          '工具同时返回文字摘要与预构建 HTML；宿主在隔离 iframe 中加载页面，通过 postMessage 同步初始数据与主题。',
           'box',
         ],
         [
-          '对比 Visualize / Generative UI',
-          '内置 Visualize 由模型当场手写临时网页做单机试算；MCP Apps 运行工程师预构建页面，点按钮可请宿主代调后端工具刷新。',
+          '对比实时生成网页',
+          '内置 Visualize 由模型当场手写单机试算页；MCP Apps 运行工程师维护的静态包，交互时可经宿主代调后端工具刷新。',
           'git-compare-arrows',
         ],
         [
-          '为何接下来重点看 A2UI',
-          'MCP Apps 统一了 postMessage 消息格式，适合跨客户端复用现成复杂网页；但隔着 iframe，无法直接编排宿主自身的 React 或移动端组件。',
+          '沙箱隔离的固有限制',
+          'MCP Apps 适合跨客户端嵌入复杂现成网页（如地图、看板），但隔着 iframe 无法直接编排宿主自身的 React 或移动端原生控件。',
           'layers',
         ],
       ],
     },
     notes: [
-      '协议层面上，工具通过 _meta.ui.resourceUri 指向 ui:// 资源（text/html;profile=mcp-app，基线为 2026-01-26 Stable）。多个工具可复用同一份静态网页由宿主缓存，文字摘要同时充当无 UI 客户端的兜底展示。',
-      '沙箱默认阻断外联网络请求，地图瓦片等外部域名须由服务端在 CSP 配置中显式申报；联调时还需关注不同客户端的容器尺寸与跨 iframe 键盘焦点差异（#431）。',
+      '协议基线为 2026-01-26 Stable：工具通过 _meta.ui.resourceUri 指向 ui:// 资源（text/html;profile=mcp-app）。多个工具可共享同一静态页面由宿主缓存，文字摘要同时充当无 UI 客户端兜底。',
+      '沙箱默认阻断外联网络请求，地图瓦片等外部域名须由服务端在 CSP 配置中显式申报；联调时还需核对不同客户端的容器尺寸与跨 iframe 键盘焦点行为（#431）。',
     ],
-    sources: ['mcpOverview', 'stable', 'mcpMatrix'],
+    sources: ['mcpOverview', 'stable', 'mcpMatrix', 'csp', 'accessibility'],
   },
 ])

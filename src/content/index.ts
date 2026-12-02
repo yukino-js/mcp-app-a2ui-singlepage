@@ -1,11 +1,12 @@
-import { opening } from './opening'
-import { generative } from './generative'
+import type { IconName } from '../components/icons'
 import { a2ui } from './a2ui'
-import { reactSlides } from './react'
 import { decision } from './decision'
+import { generative } from './generative'
+import { opening } from './opening'
+import { reactSlides } from './react'
 import type { Chapter } from './types'
 
-const chapters: { id: Chapter; label: string; icon: string }[] = [
+const chapters: { id: Chapter; label: string; icon: IconName }[] = [
   { id: 'start', label: '封面', icon: 'layout-grid' },
   { id: 'gen', label: '生成式 UI', icon: 'sparkles' },
   { id: 'a2ui', label: 'A2UI', icon: 'layers' },
@@ -19,32 +20,4 @@ export const toc = chapters.map((chapter) => ({
   slides: slides.filter((slide) => slide.chapter === chapter.id),
 }))
 
-const movedSlides: Record<string, string> = {
-  'mcp-registration': 'mcp-architecture',
-  'mcp-lifecycle': 'mcp-architecture',
-  'mcp-view-sdk': 'mcp-architecture',
-  'mcp-data': 'mcp-architecture',
-  'mcp-host-routing': 'mcp-architecture',
-  'mcp-sandbox': 'mcp-architecture',
-  'mcp-version': 'mcp-architecture',
-  'mcp-open-issues': 'mcp-architecture',
-  'mcp-scenarios': 'mcp-architecture',
-  'gen-study': 'generative-ui',
-  'two-contracts': 'technical-selection',
-  'a2ui-catalog': 'react-catalog',
-  'a2ui-events': 'a2ui-action-wire',
-  'a2ui-version': 'a2ui-messages',
-  'a2ui-inference': 'a2ui-validation',
-  'a2ui-retry': 'a2ui-validation',
-  'react-binder': 'react-signals',
-  'react-signal-scope': 'react-signals',
-  'react-gaps': 'react-catalog',
-  comparison: 'technical-selection',
-  composition: 'technical-selection',
-  evaluation: 'a2ui-boundaries',
-}
-
-export function indexOfSlide(id: string) {
-  const target = movedSlides[id] ?? id
-  return slides.findIndex((slide) => slide.id === target)
-}
+export const indexOfSlide = (id: string) => slides.findIndex((slide) => slide.id === id)

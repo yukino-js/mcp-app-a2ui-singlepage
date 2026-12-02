@@ -183,7 +183,7 @@ export function A2uiLab() {
   const current = frames[step]
   const lastSent = frames[step - 1]
   const codeLabel = showApprovalReply
-    ? '模拟智能体回复'
+    ? '模拟 Agent 回复'
     : lastSent
       ? `刚发送的消息（${step}/${frames.length}）`
       : '待发送消息'
@@ -211,7 +211,7 @@ export function A2uiLab() {
 
   return (
     <div className="lab-layout">
-      <div className="widget-controls lab-controls">
+      <div className="lab-controls">
         <Button size="sm" disabled={!current} onClick={send}>
           <Icon name="send" size={15} />
           {current ? current.label : '已发送全部消息'}

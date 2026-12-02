@@ -4,30 +4,32 @@ export const a2ui = chapterSlides('a2ui', [
   {
     id: 'a2ui-architecture',
     title: 'A2UI 总体结构',
+    nav: '总体结构与职责',
+    summary:
+      '双方以共享组件目录（Catalog）为契约，通过有序 JSON 消息管理对话中的独立界面区域（Surface）。',
     visual: { kind: 'a2ui-overview' },
     notes: [
-      '一个对话可以包含多个 Surface。渲染器按 surfaceId 把消息送到目标区域。组件定义和数据模型可以分别更新，已绑定的组件会随数据变化刷新。',
-      '用户触发配置好的动作后，渲染器可以随动作名称回传上下文。Agent 处理后可继续发消息更新同一个 Surface。v1.0 还定义了双向函数调用。',
-      '这里统一使用 v1.0 消息。传输由应用选择，需满足有序分帧，并提供交互所需的回程与元数据通道。',
+      '单个会话可并存多个 Surface，渲染器按 surfaceId 路由消息。组件定义与数据模型分离存储，已绑定路径更新时无需重传布局。',
+      '传输层与通道无关（SSE、WebSocket、MCP 等均可），只需保证消息有序分帧，并提供回传 action 与 error 的上行通道。v1.0 同时定义了跨端双向函数调用。',
     ],
-    sources: ['a2uiOverview', 'catalogs', 'messages'],
+    sources: ['a2uiOverview', 'catalogs', 'v1'],
   },
   {
     id: 'a2ui-messages',
     title: 'Surface 的生命周期与更新消息',
+    nav: 'Surface 生命周期',
     visual: {
       kind: 'flow',
       items: [
-        ['创建区域', 'createSurface · 指定组件目录和区域标识 surfaceId。'],
-        ['定义组件', 'updateComponents · 父组件通过 ID 引用子组件，例如 root 引用预算框和按钮。'],
-        ['写入数据', 'updateDataModel · 按路径写入初始数据，或单独局部更新某个字段。'],
-        ['移除区域', 'deleteSurface · 用同一个 surfaceId 关闭卡片。'],
+        ['创建区域', 'createSurface · 声明区域标识 surfaceId 与默认组件目录 catalogId。'],
+        ['定义组件', 'updateComponents · 下发扁平组件数组，父容器通过子组件 ID 声明层级。'],
+        ['写入数据', 'updateDataModel · 按 JSON Pointer 写入初始模型，或局部更新单个字段。'],
+        ['销毁区域', 'deleteSurface · 按 surfaceId 卸载对应区域并清理状态订阅。'],
       ],
     },
     notes: [
-      '在接下来的演示里，组件定义和预算数据分两次到达，因此输入框会先于预算值出现。',
-      '组件定义是扁平列表，父组件用 ID 引用子组件，根组件 ID 是 root。v1.0 也可以在 createSurface 里内联初始组件和数据，演示拆开投递以观察每步变化。',
-      '协议消息带 version，每条只承载一个操作。更新已有组件时，v1.0 允许省略组件类型来表达属性更新，具体合并行为以规范与目标 SDK 为准。',
+      '接下来的演示将组件定义与初始数据拆成两条消息投递，因此表单骨架会先于预算数值 680 出现；v1.0 也支持在 createSurface 中内联初始组件与数据。',
+      '协议消息携带 version（"1.0"），每条消息仅包含单一顶层操作。删除 Surface 时，渲染器会同步取消该区域挂起的异步调用并释放节点订阅。',
     ],
     sources: ['v1', 'messages', 'processor'],
   },
@@ -35,43 +37,58 @@ export const a2ui = chapterSlides('a2ui', [
     id: 'react-lab',
     title: '差旅审批卡片的交互演示',
     nav: '动手演示',
-    summary: '面板运行真实的 @a2ui/react 0.16.1 实例，通过预设消息驱动本项目封装的本地输入与按钮组件。',
+    summary: '面板运行真实的 @a2ui/react 0.16.1 实例，通过分步消息驱动本项目适配的本地输入与按钮组件。',
     visual: { kind: 'lab' },
     notes: [
-      '「摆放组件」与初始数据分步送达，骨架先于预算数值 680 出现；后续单独更新 /budget 或 /itinerary 时，其余字段与已审批状态均原样保留。',
-      '点击确认后，SDK 读取当前 /budget 生成 action 消息；演示逻辑捕获该消息后，先后向 /approval 写回「审批中…」与「已审批」，也可继续发送 deleteSurface 观察卸载。',
-      '演示的 Text、Column、TextField 和 Button 映射到本项目的 React 组件，并通过项目内的 web_core 补丁导出基础组件 API。',
+      '「摆放组件」与初始数据分步送达，骨架先于预算数值 680 出现；后续单独更新 /budget 或 /itinerary 时，其余字段与审批状态均原样保留。',
+      '点击确认后，SDK 读取当前 /budget 生成 action 消息；演示捕获该消息后，依次向 /approval 写回「审批中…」与「已审批」，期间按钮随 @checks 规则自动禁用与恢复。',
     ],
     sources: ['react', 'processor', 'v1'],
   },
   {
     id: 'a2ui-example',
-    title: '组件树中的 ID 引用',
+    title: '组件树中的扁平定义与 ID 引用',
     nav: '组件树与 ID 引用',
     visual: {
       kind: 'code',
-      label: 'v1.0 · updateComponents',
+      label: 'A2UI v1.0 · updateComponents',
       code: `{
   "version": "1.0",
   "updateComponents": {
     "surfaceId": "travel",
     "components": [
       { "id": "root", "component": "Column",
-        "children": ["heading"] },
+        "children": ["heading", "approve"] },
       { "id": "heading", "component": "Text",
-        "text": "差旅审批" }
+        "text": "差旅审批" },
+      { "id": "approve", "component": "Button",
+        "child": "label", "variant": "primary" },
+      { "id": "label", "component": "Text",
+        "text": "确认并发送" }
     ]
   }
 }`,
       items: [
-        ['目标区域', '更新发给已创建的 travel 区域。', 'panels'],
-        ['父子关系', 'root 是一个 Column。children 数组记录子组件的 ID 和排列顺序。', 'list-tree'],
-        ['组件渲染', '找到 heading 后，React 用注册的 Text 显示「差旅审批」。', 'component'],
+        [
+          '根节点约定',
+          'Surface 默认以 id 为 root 的组件作为树起点；完整渲染要求各子节点可从 root 到达。',
+          'panels',
+        ],
+        [
+          '插槽与列表引用',
+          '所有组件平铺在同一数组中，通过 children（列表）或 child（单子节点）按 ID 组装层级。',
+          'list-tree',
+        ],
+        [
+          '目录组件映射',
+          'component 字段指向 Catalog 中注册的类型，经属性校验后交由宿主对应 React 组件渲染。',
+          'component',
+        ],
       ],
     },
     notes: [
-      '这段定义渲染为一列，其中只有一个标题。heading 单独定义，后续可以按同一 ID 更新；业务数据通过 updateDataModel 单独更新。',
-      '这条消息可在已创建 travel 区域后发送。初始布局通过 ID 串起，完整树还要满足根节点、引用关系和 Catalog 字段校验。',
+      '演示中 Button 的文案本身也是一个独立的 Text 子节点（label），便于统一复用文本格式化与无障碍语义。',
+      '列表容器除静态 ID 数组外，还可传入 { "componentId": "...", "path": "/items" } 模板对象，按数组长度动态展开子节点。',
     ],
     sources: ['messages', 'v1', 'resolver'],
   },
@@ -108,11 +125,12 @@ export const a2ui = chapterSlides('a2ui', [
   },
   {
     id: 'a2ui-pointer',
-    title: '预算输入框与预览的数据绑定',
-    summary: 'JSON Pointer 标识数据模型中的路径。输入框和预览都绑定到 /budget，共享当前预算值。',
+    title: 'JSON Pointer 与双向数据绑定',
+    nav: '路径与双向绑定',
+    summary: '组件属性通过 @path 指向数据模型路径；输入框与预览绑定同一路径即可自动同步。',
     visual: {
       kind: 'code',
-      label: 'v1.0 · 组件定义片段',
+      label: 'A2UI v1.0 · @path 数据绑定',
       code: `[
   {
     "id": "budget",
@@ -121,34 +139,45 @@ export const a2ui = chapterSlides('a2ui', [
     "value": { "@path": "/budget" }
   },
   {
-    "id": "preview",
+    "id": "budgetPreview",
     "component": "Text",
-    "text": { "@path": "/budget" }
+    "text": {
+      "@call": "formatString",
+      "args": { "value": "预算预览 · ¥\${/budget}" }
+    }
   }
 ]`,
       items: [
-        ['读取预算', '如果数据是 { "budget": "680" }，两个组件都会读到 680。', 'eye'],
-        ['输入写回', '用户手动输入 900 时，渲染器将新值写入 /budget，预览随之更新。', 'pencil'],
+        [
+          '共享数据源',
+          'updateDataModel 写入 /budget 后，输入框与预览文本同时读取最新预算，无需手动同步状态。',
+          'eye',
+        ],
+        [
+          '本地输入写回',
+          '用户编辑输入框时，渲染器将新值原地写回 /budget，依赖该路径的受控函数随之重算。',
+          'pencil',
+        ],
         [
           '结构与数据解耦',
-          '服务端推送新预算时只需发送 updateDataModel，不必重新下发这两项组件定义。',
+          '服务端推送改签或新预算时只需下发 updateDataModel，不必重新发送组件树定义。',
           'layers',
         ],
       ],
     },
     notes: [
-      'v1.0 动态属性写作 {"@path": "..."}，旧版 v0.9.1 用 {"path": "..."}；RFC 6901 的 ~0、~1 分别转义 ~ 和 /。嵌套数组可用 /trips/0/budget 寻址，列表模板内支持相对路径 budget 读取当前项。',
-      '演示页的预览文本在此基础上配合 formatString 拼接了前缀与货币符号。本地输入默认只写回前端数据模型，提交时可在 action.context 引用路径，或按 sendDataModel 配置附带模型快照。',
+      'v1.0 动态绑定与函数调用统一带 @ 前缀（@path、@call、@checks），旧版 v0.9.1 写作 path / call；RFC 6901 使用 ~0、~1 分别转义 ~ 和 /。',
+      '本地输入默认只更新前端 DataModel，不会每敲一个字就发往服务端；提交时通过按钮 action.context 按路径收集当前值，或启用 sendDataModel 附带模型快照。',
     ],
     sources: ['data', 'pointer', 'binder'],
   },
   {
     id: 'a2ui-action-wire',
-    title: '审批动作的消息结构',
+    title: '用户动作的上下文收集与回传',
     nav: '审批动作消息',
     visual: {
       kind: 'code',
-      label: 'v1.0 · 确认按钮发出的 action（节选）',
+      label: 'A2UI v1.0 · 出站 action 消息',
       code: `{
   "version": "1.0",
   "action": {
@@ -162,18 +191,26 @@ export const a2ui = chapterSlides('a2ui', [
   }
 }`,
       items: [
-        ['动作名称', '接入业务服务后，服务端可按 approve_trip 匹配审批逻辑。', 'pointer'],
-        ['动作来源', 'surfaceId 指向这张卡，sourceComponentId 指向触发按钮。', 'panels'],
         [
-          '提交时的预算',
-          '按钮绑定 /budget。用户确认时，渲染器读取当前值，将 920 写入 context.budget。',
+          '语义化动作名',
+          '服务端或 Agent 按 approve_trip 分发审批逻辑，与具体按钮样式和布局位置解耦。',
+          'pointer',
+        ],
+        [
+          '定位触发来源',
+          'surfaceId 标识所属卡片区域，sourceComponentId 指向触发动作的组件 ID。',
+          'panels',
+        ],
+        [
+          '点击时求值快照',
+          '按钮声明 context.budget 绑定 /budget；触发瞬间渲染器读取最新值 920 组装出站载荷。',
           'eye',
         ],
       ],
     },
     notes: [
-      '用另一笔预算提交时，context.budget 也随之变化。完整事件还包含 timestamp。规范为跨端函数调用和错误反馈分别定义了消息。',
-      '接上实际服务后，服务端应校验当前用户、行程归属和预算，并防止重复提交。同一个动作发来多次时，是否已经执行由业务状态判断。',
+      '完整出站消息还包含 ISO 时间戳 timestamp，可选携带 userMessage。动作配置除发送 event 外，也可调用本地注册函数（如 openUrl）。',
+      '前端校验（@checks）仅用于即时交互反馈；接入真实后端时，服务端仍须独立校验操作人权限、行程归属、金额上限与幂等防重。',
     ],
     sources: ['actions', 'messages', 'binder'],
   },
@@ -183,7 +220,7 @@ export const a2ui = chapterSlides('a2ui', [
     nav: '生成约束与错误自愈',
     visual: {
       kind: 'code',
-      label: 'v1.0 · 渲染器回传的 error（节选）',
+      label: 'A2UI v1.0 · 出站 error 消息',
       code: `{
   "version": "1.0",
   "error": {
