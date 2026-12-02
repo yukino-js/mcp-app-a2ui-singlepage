@@ -76,6 +76,37 @@ export const a2ui = chapterSlides('a2ui', [
     sources: ['messages', 'v1', 'resolver'],
   },
   {
+    id: 'a2ui-flat-tree',
+    title: '扁平组件树的流式解析与局部更新',
+    nav: '扁平树与流式解析',
+    summary: '嵌套 JSON 树须等外层括号闭合才能解析，扁平组件表则支持按节点流式到达与单点替换。',
+    visual: {
+      kind: 'cards',
+      items: [
+        [
+          '先占位、后升级',
+          '父容器先到达时，NodeResolver 为未送达的子 ID 建立 pending 占位；子组件到达后仅刷新对应父节点原地挂载。',
+          'inbox',
+        ],
+        [
+          '按 ID 单点替换',
+          '微调文案或属性只需下发目标 ID 的组件项，不必重传外层容器与兄弟节点。',
+          'pencil',
+        ],
+        [
+          '父链成环断路',
+          '解析器沿父链检查 (componentId, dataPath)，遇到循环引用时降级为占位节点并报错，防止无限递归。',
+          'shield',
+        ],
+      ],
+    },
+    notes: [
+      'React 渲染器的 ChildElement 遇到占位节点时暂返回 null，不阻塞已到达兄弟节点的显示。v1.0 更新已有组件时可省略 component 类型名；若类型或所属 Catalog 变化则销毁旧实例重建。',
+      '成环检测对同一 (code, componentId, dataPath) 组合只发送一次 CYCLIC_REFERENCE 错误通知，待环路解除后再清除记录。',
+    ],
+    sources: ['v1', 'resolver', 'processor'],
+  },
+  {
     id: 'a2ui-pointer',
     title: '预算输入框与预览的数据绑定',
     summary: 'JSON Pointer 标识数据模型中的路径。输入框和预览都绑定到 /budget，共享当前预算值。',
@@ -145,5 +176,45 @@ export const a2ui = chapterSlides('a2ui', [
       '接上实际服务后，服务端应校验当前用户、行程归属和预算，并防止重复提交。同一个动作发来多次时，是否已经执行由业务状态判断。',
     ],
     sources: ['actions', 'messages', 'binder'],
+  },
+  {
+    id: 'a2ui-validation',
+    title: '模型生成约束与校验自愈闭环',
+    nav: '生成约束与错误自愈',
+    visual: {
+      kind: 'code',
+      label: 'v1.0 · 渲染器回传的 error（节选）',
+      code: `{
+  "version": "1.0",
+  "error": {
+    "code": "VALIDATION_FAILED",
+    "surfaceId": "travel",
+    "path": "/components/1/component",
+    "message": "Unknown component type 'Badge'..."
+  }
+}`,
+      items: [
+        [
+          'Catalog Schema 约束',
+          '客户端导出支持的 Catalog 清单或内联 JSON Schema，供服务端提示词与受限解码约束模型输出。',
+          'layers',
+        ],
+        [
+          '两阶段原子校验',
+          'MessageProcessor 先全量校验组件属性与引用图，通过后才批量写入；任一节点违规即整批丢弃，保留原界面。',
+          'shield',
+        ],
+        [
+          '错误路径回传自愈',
+          '校验失败时按 JSON Pointer 标出出错字段回传 Agent，驱动下一轮推理定向修正。',
+          'repeat',
+        ],
+      ],
+    },
+    notes: [
+      'MessageProcessor.getRendererCapabilities 可导出 supportedCatalogIds；包含宿主私有组件时开启 includeInlineCatalogs，由 SDK 将组件 Zod 定义序列化为标准 Catalog JSON Schema。',
+      '严格校验（STRICT_VALIDATION）同时检查根组件 root 是否存在、引用是否悬空、父子白名单（UNALLOWED_PARENT / UNALLOWED_CHILD）以及对象深度（上限 50）与函数嵌套深度（上限 5）。',
+    ],
+    sources: ['catalogs', 'v1', 'processor'],
   },
 ])
