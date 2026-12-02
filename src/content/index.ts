@@ -37,6 +37,7 @@ const movedSlides: Record<string, string> = {
   'a2ui-inference': 'a2ui-validation',
   'a2ui-retry': 'a2ui-validation',
   'react-binder': 'react-signals',
+  'react-signal-scope': 'react-signals',
   'react-gaps': 'react-catalog',
   comparison: 'technical-selection',
   composition: 'technical-selection',

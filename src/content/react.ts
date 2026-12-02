@@ -67,70 +67,49 @@ return surface
   },
   {
     id: 'react-signals',
-    title: 'React 对节点属性的订阅',
-    summary: 'Signal 表示一个可订阅的值。渲染器用它追踪组件属性依赖的数据。',
+    title: '按路径精准更新与 React 节点订阅',
+    nav: '节点精准订阅',
+    summary:
+      '业务组件只接收普通 props；底层由 web_core 的路径级 Signal 追踪字段依赖，再经 useSyncExternalStore 桥接 React。',
     visual: {
       kind: 'code',
-      label: '节点订阅 · 简化源码',
+      label: '@a2ui/react · 节点属性桥接（简化源码）',
       language: 'typescript',
-      code: `const subscribe = (onChange) =>
+      code: `// 1. web_core 按路径更新数据模型
+surface.dataModel.set("/budget", "920")
+
+// 2. React 节点层桥接 node.props Signal
+const subscribe = (onChange) =>
   effect(() => {
     getValue(node.props)
     onChange()
   })
-
 const snapshot = () => peekValue(node.props)
 const props = useSyncExternalStore(subscribe, snapshot)`,
       items: [
-        ['写入 /budget', '输入框调用 setValue，把新预算写回数据模型。', 'pencil'],
-        ['节点属性变化', 'GenericBinder 重新求值，依赖预算的节点属性发生变化。', 'repeat'],
-        ['React 收到通知', '节点订阅通知 React 读取新快照，输入框和预览显示当前值。', 'eye'],
-      ],
-    },
-    notes: [
-      'getValue 在 effect 中建立依赖。节点属性变化时，React 收到通知，再通过 peekValue 读取当前快照。',
-      'A2uiSurface 的订阅用 effect 读取 resolver.rootNode，getSnapshot 用 peekValue 取当前根节点。节点层的 useNodeView 则把 binder 的 props 订阅接到 useSyncExternalStore，因此根结构订阅和属性更新分别有入口。',
-      '只改 /budget 时不会重新发送组件定义。受影响的绑定会重新求值，不等于 React 应用对任何无关渲染都有性能保证。',
-      '版本基线：本演示使用 @a2ui/react 和 @a2ui/web_core 0.16.1。兼容实现对 React 18+ 优先用原生 useSyncExternalStore，对 React 17 使用包内实现。',
-    ],
-    sources: ['surface', 'nodeView', 'binder'],
-  },
-  {
-    id: 'react-signal-scope',
-    title: 'Signal 的变更通知与订阅范围',
-    nav: 'Signal 的更新范围',
-    visual: {
-      kind: 'code',
-      label: '@a2ui/web_core · 对象与路径',
-      language: 'typescript',
-      code: `const form = signal({ budget: "680" })
-effect(() => console.log(getValue(form).budget))
-
-getValue(form).budget = "920"     // 原地修改，无通知
-setValue(form, { budget: "920" }) // 换对象，有通知
-
-// 在 A2UI 数据模型中按路径更新
-surface.dataModel.set("/budget", "920")`,
-      items: [
-        ['浅层响应式', 'Signal 追踪自己持有的值。对象字段原地修改时，订阅者收不到通知。', 'eye'],
         [
-          '按字段订阅',
-          '输入框和预览各自订阅 /budget；相比把整张卡状态放在父组件 state 触发整树重渲染，路径信号只唤醒依赖该字段的节点。',
+          '跨框架状态核心',
+          'DataModel 与 GenericBinder 用 Signal 维护路径依赖，供 React、Lit、Angular 等渲染器共用同一套绑定逻辑。',
+          'layers',
+        ],
+        [
+          '按字段局部唤醒',
+          '写入 /budget 只重算依赖该路径的节点属性；未绑定该字段的行程与标题节点保持原快照引用，不触发重渲染。',
           'list-tree',
         ],
         [
-          'React Fiber 的职责',
-          'Signal 提供变更通知。React 收到节点的新快照，再安排渲染和提交。',
+          '外部存储桥接',
+          '节点收到变更通知后由 React 读取 peekValue 快照并调度提交，自定义组件内部无需感知 Signal。',
           'workflow',
         ],
       ],
     },
     notes: [
-      '示例中，替换对象后 effect 会再次执行。这里使用 web_core 0.16.1 的默认实现，Signal 由 @preact/signals-core 提供。',
-      'DataModel.getSignal(path) 为数据路径提供 Signal。set 更新时也会处理受影响的父路径和子路径。绑定整份对象通常会比绑定单一字段收到更多变化。',
-      'React 也可以用状态下沉、拆分订阅或 memo 收窄更新。A2UI 把这种依赖关系放在数据绑定层，由 useSyncExternalStore 连接 React。具体性能还取决于订阅数量、快照稳定性和实际渲染成本。',
+      '本演示基于 @a2ui/react 与 @a2ui/web_core 0.16.1（内部使用 @preact/signals-core）。兼容层在 React 18+ 优先调用原生 useSyncExternalStore，React 17 回退包内实现。',
+      'A2uiSurface 顶层仅订阅 resolver.rootNode 感知根结构替换；节点层的 useNodeView 各自订阅 node.props，NodeResolver.materialize 会对未变属性保持引用恒等（Object.is），避免无关子树渲染。',
+      'DataModel.getSignal(path) 在路径写入时会同步通知受影响的父路径与子路径，因此绑定具体字段通常比绑定整份根对象唤醒范围更窄。',
     ],
-    sources: ['signalCore', 'model', 'reactRender', 'externalStore'],
+    sources: ['nodeView', 'binder', 'model', 'externalStore'],
   },
   {
     id: 'react-catalog',
