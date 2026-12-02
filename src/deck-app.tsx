@@ -18,7 +18,7 @@ import { Separator } from './components/ui/separator'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './components/ui/sheet'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip'
 import { indexOfSlide, slides, toc } from './content'
-import { applyFavicon } from './lib/favicon'
+import { applyFavicon, brandIcons } from './lib/favicon'
 
 type Theme = 'light' | 'dark'
 type Panel = 'outline' | 'notes'
@@ -304,7 +304,7 @@ export function DeckApp() {
               />
               <a className="wordmark" href="#cover" onClick={(event) => followSlide('cover', event)}>
                 <span className="wordmark-icon">
-                  <Icon name="layers" size={20} />
+                  <img src={brandIcons[theme]} alt="" draggable={false} />
                 </span>
                 <span>生成式界面</span>
               </a>

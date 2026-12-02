@@ -149,7 +149,10 @@ kbd {
   @apply flex items-center gap-3 font-semibold whitespace-nowrap text-foreground;
 }
 .wordmark-icon {
-  @apply grid size-9 place-items-center rounded-[10px] border border-[color:color-mix(in_srgb,var(--accent)_34%,var(--line))] bg-accent text-accent-foreground;
+  @apply grid size-9 shrink-0 place-items-center;
+}
+.wordmark-icon img {
+  @apply block size-full;
 }
 .top-divider[data-slot] {
   @apply h-[22px] bg-border;
@@ -942,9 +945,6 @@ kbd {
   }
   .wordmark-icon {
     @apply size-[29px];
-  }
-  .wordmark-icon svg {
-    @apply w-4;
   }
   .toolbar-button,
   .toolbar-button.toolbar-text {

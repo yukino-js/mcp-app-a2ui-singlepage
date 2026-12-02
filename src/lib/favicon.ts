@@ -10,6 +10,8 @@ const icons = {
   dark: { svg: darkSvg, '16': dark16, '32': dark32 },
 }
 
+export const brandIcons = { light: lightSvg, dark: darkSvg }
+
 export function applyFavicon(theme: 'light' | 'dark') {
   const active = icons[theme]
   for (const link of document.querySelectorAll<HTMLLinkElement>('link[data-favicon]')) {
