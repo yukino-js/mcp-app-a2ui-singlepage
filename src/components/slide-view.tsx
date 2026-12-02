@@ -74,8 +74,6 @@ function Cover({ onStart, onDemo }: { onStart: () => void; onDemo: () => void })
             <Icon name="arrow-up-right" size={17} />
           </span>
         </Card>
-        <div className="visual-marker marker-left"></div>
-        <div className="visual-marker marker-right"></div>
       </div>
       <div className="cover-baselines">
         <span>

@@ -284,15 +284,6 @@ kbd {
 .visual-vertical {
   @apply absolute inset-y-[6%] inset-x-1/2 z-[-1] border-l border-dashed border-[color:color-mix(in_srgb,var(--accent)_28%,transparent)];
 }
-.visual-marker {
-  @apply absolute z-[-1] size-[6px] rounded-[50%] bg-secondary-accent [box-shadow:0_0_12px_var(--secondary-accent)];
-}
-.marker-left {
-  @apply top-[44%] left-[7%] bg-accent-foreground [box-shadow:0_0_12px_var(--accent)];
-}
-.marker-right {
-  @apply right-[20%] bottom-[10%];
-}
 .protocol-card {
   @apply relative flex w-[min(91%,390px)] flex-row items-center gap-[13px] rounded-[14px] border border-border bg-[color:color-mix(in_srgb,var(--panel-mid)_93%,transparent)] p-[clamp(12px,1.5vw,22px)] [box-shadow:0_16px_35px_var(--shadow)];
 }
