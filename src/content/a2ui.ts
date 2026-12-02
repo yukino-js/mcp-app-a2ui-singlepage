@@ -41,6 +41,7 @@ export const a2ui = chapterSlides('a2ui', [
     visual: { kind: 'lab' },
     notes: [
       '「摆放组件」与初始数据分步送达，骨架先于预算数值 680 出现；后续单独更新 /budget 或 /itinerary 时，其余字段与审批状态均原样保留。',
+      '演示结构更新时，先把 920 手动改成其他值，再点「新增说明字段」。这条 updateComponents 增加输入框并更新父容器的子组件引用。说明只写入当前 Surface，审批动作仍读取预算。',
       '点击确认后，SDK 读取当前 /budget 生成 action 消息；演示捕获该消息后，依次向 /approval 写回「审批中…」与「已审批」，期间按钮随 @checks 规则自动禁用与恢复。',
     ],
     sources: ['react', 'processor', 'v1'],

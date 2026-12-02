@@ -13,6 +13,7 @@ const surfaceId = 'travel'
 const version = '1.0' as const
 const waitingApproval = { status: '等待审批', pending: false }
 const create = { version, createSurface: { surfaceId, catalogId: travelCatalog.id } }
+const approvalFields = ['heading', 'status', 'itinerary', 'budget', 'budgetPreview']
 const layout = {
   version,
   updateComponents: {
@@ -21,7 +22,7 @@ const layout = {
       {
         id: 'root',
         component: 'Column',
-        children: ['heading', 'status', 'itinerary', 'budget', 'budgetPreview', 'approve'],
+        children: [...approvalFields, 'approve'],
       },
       { id: 'heading', component: 'Text', text: '差旅审批', variant: 'body' },
       { id: 'status', component: 'Text', text: { '@path': '/approval/status' } },
@@ -71,6 +72,29 @@ const frames = [
     message: {
       version,
       updateDataModel: { surfaceId, path: '/budget', value: '920' },
+    },
+  },
+  {
+    label: '新增说明字段',
+    message: {
+      version,
+      updateComponents: {
+        surfaceId,
+        components: [
+          {
+            id: 'root',
+            component: 'Column',
+            children: [...approvalFields, 'approvalNote', 'approve'],
+          },
+          {
+            id: 'approvalNote',
+            component: 'TextField',
+            label: '补充说明',
+            variant: 'longText',
+            value: { '@path': '/approvalNote' },
+          },
+        ],
+      },
     },
   },
   {
