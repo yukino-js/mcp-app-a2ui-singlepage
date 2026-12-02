@@ -12,10 +12,19 @@ const icons = {
 
 export const brandIcons = { light: lightSvg, dark: darkSvg }
 
-export function applyFavicon(theme: 'light' | 'dark') {
+function applyFavicon() {
+  const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
   const active = icons[theme]
   for (const link of document.querySelectorAll<HTMLLinkElement>('link[data-favicon]')) {
     const key = link.dataset.favicon
     if (key === 'svg' || key === '16' || key === '32') link.href = active[key]
   }
+}
+
+export function initThemeIcon() {
+  applyFavicon()
+  new MutationObserver(applyFavicon).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  })
 }
