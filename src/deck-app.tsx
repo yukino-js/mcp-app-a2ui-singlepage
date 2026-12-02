@@ -18,6 +18,7 @@ import { Separator } from './components/ui/separator'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './components/ui/sheet'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip'
 import { indexOfSlide, slides, toc } from './content'
+import { applyFavicon } from './lib/favicon'
 
 type Theme = 'light' | 'dark'
 type Panel = 'outline' | 'notes'
@@ -151,6 +152,7 @@ export function DeckApp() {
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
+    applyFavicon(theme)
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute(
